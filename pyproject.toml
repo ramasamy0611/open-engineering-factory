@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "open-engineering-factory"
+version = "0.1.0"
+description = "Open-source AI-powered software engineering platform"
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic>=2.14.4",
+    "typer>=0.29.5",
+]
+
+[project.scripts]
+oef = "oef.cli.main:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oef"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
