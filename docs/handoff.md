@@ -7,7 +7,7 @@
 
 - Repository: `/Users/ramasamymolaiappan/workspace/open-engineering-factory`
 - Branch: `main`
-- Last pushed: `aeb9311 feat: add multi-agent orchestration (AIM Milestone 6)`
+- Last pushed: `fa0a73d feat: add execution infrastructure (AIM Milestone 7)`
 - Origin/main is in sync with local main.
 - IDE metadata: `.idea/` ignored via `.gitignore`; `.vscode/` removed.
 
@@ -83,10 +83,19 @@
 - Validation: 184 tests pass, Ruff clean, Bandit clean
 - Committed and pushed to `origin/main`
 
-### AIM Milestone 7 — Execution infrastructure 🔲 NEXT
-- Docker sandboxing for agent code execution
-- Workflow management
-- Secure execution environment
+### AIM Milestone 7 — Execution infrastructure ✅ (`fa0a73d`)
+- `src/oef/execution/base.py` — `ExecutionResult`, `Sandbox` protocol, `ExecutionError`
+- `src/oef/execution/local.py` — `LocalSandbox` (subprocess with timeout and directory isolation)
+- `src/oef/execution/docker.py` — `DockerSandbox` (container-based isolation, network/volume support)
+- `src/oef/execution/manager.py` — `ExecutionManager` (register/run/track, execution history)
+- 25 unit tests, all passing
+- Validation: 209 tests pass, Ruff clean, Bandit clean
+- Committed and pushed to `origin/main`
+
+### AIM Milestone 8 — Production readiness 🔲 NEXT
+- AWS deployment, CI/CD, monitoring, security
+- Observability (OpenTelemetry, Prometheus, Grafana)
+- Production-grade hardening
 
 ## Step 3.2 — completed and pushed (`482f9f7`)
 
@@ -130,4 +139,4 @@
 - Capability layer lives in `src/oef/capabilities.py`: `CapabilityResult` + injectable `CommandRunner`; external tools run via fixed argv (`sys.executable -m`), no shell, 300s timeout, targeted `# nosec`.
 - Provider layer lives in `src/oef/providers/`: `Provider` protocol + `ProviderRegistry`; HTTP calls via `HttpClient`; provider implementations injectable via `http` param for testing.
 - Production code must not contain IDE-specific files/config.
-- Next step: AIM Milestone 7 — Execution infrastructure (Docker, sandboxing, workflow management).
+- Next step: AIM Milestone 8 — Production readiness (AWS, CI/CD, monitoring, security).
