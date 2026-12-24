@@ -3,6 +3,7 @@ import sys
 import types
 
 from oef import diagnostics
+from oef.config import ConfigError, Settings
 
 
 def test_run_diagnostics_includes_core_checks():
@@ -14,6 +15,8 @@ def test_run_diagnostics_includes_core_checks():
         "Virtual environment",
         "pydantic",
         "typer",
+        "Configuration",
+        "uv",
         "Git",
     ]
     assert all(isinstance(ok, bool) for _, ok, _ in results)
@@ -37,6 +40,46 @@ def test_package_check_reports_not_installed(monkeypatch):
     assert diagnostics._check_package("pydantic") == ("pydantic", False, "not installed")
 
 
+def test_config_check_reports_valid_settings(monkeypatch):
+    monkeypatch.setattr(diagnostics, "load_settings", lambda: Settings())
+
+    assert diagnostics._check_config() == (
+        "Configuration",
+        True,
+        "logging level INFO",
+    )
+
+
+def test_config_check_reports_invalid_settings(monkeypatch):
+    def fail():
+        raise ConfigError("Invalid configuration:\nbad level")
+
+    monkeypatch.setattr(diagnostics, "load_settings", fail)
+
+    assert diagnostics._check_config() == (
+        "Configuration",
+        False,
+        "Invalid configuration:",
+    )
+
+
+def test_uv_check_handles_missing_executable(monkeypatch):
+    monkeypatch.setattr(diagnostics.shutil, "which", lambda _: None)
+
+    assert diagnostics._check_uv() == ("uv", False, "not found on PATH")
+
+
+def test_uv_check_reports_version(monkeypatch):
+    monkeypatch.setattr(diagnostics.shutil, "which", lambda _: "/usr/local/bin/uv")
+    monkeypatch.setattr(
+        diagnostics.subprocess,
+        "run",
+        lambda *args, **kwargs: types.SimpleNamespace(stdout="uv 0.13.13\n"),
+    )
+
+    assert diagnostics._check_uv() == ("uv", True, "uv 0.13.13")
+
+
 def test_git_check_handles_missing_executable(monkeypatch):
     monkeypatch.setattr(diagnostics.shutil, "which", lambda _: None)
 
@@ -52,3 +95,17 @@ def test_git_check_reports_version(monkeypatch):
     )
 
     assert diagnostics._check_git() == ("Git", True, "git version 2.50.0")
+
+
+def test_command_check_handles_execution_failure(monkeypatch):
+    def fail_run(*args, **kwargs):
+        raise OSError("permission denied")
+
+    monkeypatch.setattr(diagnostics.shutil, "which", lambda _: "/usr/bin/git")
+    monkeypatch.setattr(diagnostics.subprocess, "run", fail_run)
+
+    assert diagnostics._check_git() == (
+        "Git",
+        False,
+        "failed to execute /usr/bin/git",
+    )

@@ -5,9 +5,9 @@ software engineering workflows.
 
 ## How it works today
 
-`oef` is a thin Typer CLI on top of small, testable modules. The only
-implemented module so far is environment diagnostics, exposed through
-`oef doctor`.
+`oef` is a thin Typer CLI on top of small, testable modules. Implemented
+modules cover layered configuration, structured JSON logging, and
+environment/configuration diagnostics (`oef config`, `oef doctor`).
 
 ```mermaid
 flowchart TD
@@ -24,11 +24,34 @@ flowchart TD
     Checks --> Py["Python 3.13+"]
     Checks --> Venv["Virtual environment"]
     Checks --> Pkg["pydantic · typer"]
+    Checks --> Cfg["Configuration (oef.toml / env)"]
+    Checks --> Uv["uv on PATH"]
     Checks --> Git["Git on PATH"]
 
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef core fill:#dbeafe,stroke:#2563eb,color:#1e3a8a;
-    class CLI,Version,Info,Doctor,Config,Settings,Diag,Checks,Py,Venv,Pkg,Git done;
+    class CLI,Version,Info,Doctor,Config,Settings,Diag,Checks,Py,Venv,Pkg,Cfg,Uv,Git done;
+```
+
+## Developer flow: `oef doctor`
+
+What happens step by step from a developer running `uv run oef doctor`:
+
+```mermaid
+flowchart TD
+    Dev([Developer]) -->|"uv run oef doctor"| Term["Terminal / Typer CLI"]
+    Term --> Callback["1. Global callback main()<br/>parse --config / --log-level"]
+    Callback --> Load["2. load_settings()<br/>defaults → oef.toml → OEF_* env → CLI flags"]
+    Load -->|invalid| Err["Configuration error<br/>exit code 2"]
+    Load -->|valid| Log["3. configure_logging(level)<br/>ctx.obj = settings"]
+    Log --> Doctor["4. doctor() → run_diagnostics()"]
+    Doctor --> Checks["5. Each check returns CheckResult:<br/>Python · venv · pydantic/typer<br/>Configuration · uv · Git"]
+    Checks --> Out["6. Print [PASS]/[WARN] + Passed: 7/7"]
+
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
+    class Dev,Term,Callback,Load,Log,Doctor,Checks,Out done;
+    classDef err fill:#fee2e2,stroke:#dc2626,color:#7f1d1d;
+    class Err err;
 ```
 
 ## Where it's headed (planned)
@@ -68,7 +91,7 @@ Legend: ✅/green = implemented, 🔲/dashed = planned.
 | --- | --- | --- |
 | `src/oef/cli/main.py` | Typer CLI entry point (`version`, `info`, `doctor`, `config`) | Implemented |
 | `src/oef/config.py` | Typed layered configuration (`oef.toml`, `OEF_*` env, CLI overrides) | Implemented |
-| `src/oef/diagnostics.py` | Environment health checks used by `oef doctor` | Implemented |
+| `src/oef/diagnostics.py` | Environment and configuration health checks used by `oef doctor` | Implemented |
 | `src/oef/logging.py` | Structured JSON logging for the `oef` logger hierarchy | Implemented |
 | `src/oef/agents/` | Agent implementations | Planned |
 | `src/oef/pipelines/` | Workflow/pipeline orchestration | Planned |

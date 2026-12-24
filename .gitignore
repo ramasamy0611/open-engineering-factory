@@ -9,4 +9,5 @@ dist/
 build/
 *.egg-info/
 *.save
+.idea/
 .DS_Store

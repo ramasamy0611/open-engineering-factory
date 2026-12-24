@@ -97,6 +97,8 @@ uv run oef config
 - Python version (3.13+)
 - Active virtual environment
 - Required packages (`pydantic`, `typer`)
+- Configuration validity and logging level
+- `uv` availability
 - Git availability
 
 ## Configuration

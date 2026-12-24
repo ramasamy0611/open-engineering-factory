@@ -18,6 +18,8 @@ Each check prints `[PASS]` or `[WARN]` with a detail message.
 | `Virtual environment: not running inside...` | Activate `.venv` or run commands through `uv run`. |
 | `pydantic: not installed` | Run `uv sync`. |
 | `typer: not installed` | Run `uv sync`. |
+| `Configuration: ...` | Fix `oef.toml` or `OEF_*` environment variables, then inspect with `uv run oef config`. |
+| `uv: not found on PATH` | Install `uv` (https://docs.astral.sh/uv/) and ensure it is on `PATH`. |
 | `Git: not found on PATH` | Install Git and ensure it is on `PATH`. |
 
 ## Release/version updates
