@@ -56,17 +56,19 @@ flowchart LR
     CLI --> Agents["agents ✅"]
     CLI --> Prov["providers ✅"]
     CLI --> RAG["rag ✅"]
+    CLI --> Orch["orchestration ✅"]
 
     Pipe --> Agents
     Agents --> Tpl
     Agents --> Prov
     Agents --> RAG
+    Agents --> Orch
     Prov --> Models[("LLM providers")]
 
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef planned fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray: 4 3;
     classDef ext fill:#fef3c7,stroke:#d97706,color:#78350f;
-    class Diag,Lang,Qual,Prov,Agents,RAG done;
+    class Diag,Lang,Qual,Prov,Agents,RAG,Orch done;
     class Tpl,Pipe planned;
     class Models ext;
 ```

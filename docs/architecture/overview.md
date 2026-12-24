@@ -208,17 +208,19 @@ flowchart LR
     CLI --> Agents["agents/<br/>✅ AI engineering agents"]
     CLI --> Prov["providers/<br/>✅ model & tool integrations"]
     CLI --> RAG["rag/<br/>✅ codebase intelligence"]
+    CLI --> Orch["orchestration/<br/>✅ multi-agent workflows"]
 
     Pipe --> Agents
     Agents --> Tpl
     Agents --> Prov
     Agents --> RAG
+    Agents --> Orch
     Prov --> Models[("LLM / model providers")]
 
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef planned fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray: 4 3;
     classDef ext fill:#fef3c7,stroke:#d97706,color:#78350f;
-    class Diag,Prov,Agents,RAG done;
+    class Diag,Prov,Agents,RAG,Orch done;
     class Tpl,Pipe planned;
     class Models ext;
 ```
@@ -240,6 +242,7 @@ Legend: ✅/green = implemented, 🔲/dashed = planned.
 | `src/oef/pipelines/` | Workflow/pipeline orchestration | Planned |
 | `src/oef/providers/` | Model/provider integrations (OpenAI, Anthropic, Gemini, Ollama) | Implemented |
 | `src/oef/rag/` | RAG and codebase intelligence (chunking, embeddings, vector store, retrieval) | Implemented |
+| `src/oef/orchestration/` | Multi-agent orchestration (workflows, state, coordination, evaluation) | Implemented |
 | `src/oef/templates/` | Project and prompt templates | Planned |
 
 ## Design principles

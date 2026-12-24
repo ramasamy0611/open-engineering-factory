@@ -7,7 +7,7 @@
 
 - Repository: `/Users/ramasamymolaiappan/workspace/open-engineering-factory`
 - Branch: `main`
-- Last pushed: `468e30f feat: add RAG and codebase intelligence (AIM Milestone 5)`
+- Last pushed: `aeb9311 feat: add multi-agent orchestration (AIM Milestone 6)`
 - Origin/main is in sync with local main.
 - IDE metadata: `.idea/` ignored via `.gitignore`; `.vscode/` removed.
 
@@ -74,10 +74,19 @@
 - Validation: 166 tests pass, Ruff clean, Bandit clean
 - Committed and pushed to `origin/main`
 
-### AIM Milestone 6 — Multi-agent orchestration 🔲 NEXT
-- Coordination, state management, evaluation
-- Agent execution loops (coding -> testing -> retry)
-- Multi-agent workflows
+### AIM Milestone 6 — Multi-agent orchestration ✅ (`aeb9311`)
+- `src/oef/orchestration/state.py` — `WorkflowState` (shared context, results, errors)
+- `src/oef/orchestration/workflow.py` — `Workflow`, `WorkflowStep` (steps, conditions, retry)
+- `src/oef/orchestration/coordinator.py` — `Coordinator`, `WorkflowResult` (sequential execution)
+- Conditional step execution, agent retry via AgentExecutor
+- 18 unit tests, all passing
+- Validation: 184 tests pass, Ruff clean, Bandit clean
+- Committed and pushed to `origin/main`
+
+### AIM Milestone 7 — Execution infrastructure 🔲 NEXT
+- Docker sandboxing for agent code execution
+- Workflow management
+- Secure execution environment
 
 ## Step 3.2 — completed and pushed (`482f9f7`)
 
@@ -121,4 +130,4 @@
 - Capability layer lives in `src/oef/capabilities.py`: `CapabilityResult` + injectable `CommandRunner`; external tools run via fixed argv (`sys.executable -m`), no shell, 300s timeout, targeted `# nosec`.
 - Provider layer lives in `src/oef/providers/`: `Provider` protocol + `ProviderRegistry`; HTTP calls via `HttpClient`; provider implementations injectable via `http` param for testing.
 - Production code must not contain IDE-specific files/config.
-- Next step: AIM Milestone 6 — Multi-agent orchestration (coordination, state management, evaluation).
+- Next step: AIM Milestone 7 — Execution infrastructure (Docker, sandboxing, workflow management).

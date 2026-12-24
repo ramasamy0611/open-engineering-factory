@@ -42,10 +42,12 @@ abstraction: OpenAI, Anthropic, Gemini, and Ollama providers with a shared
 framework: agent base class, tool system, memory, planning, and execution
 loops with retry. AIM Milestone 5 adds RAG and codebase intelligence:
 document chunking, in-memory vector store with cosine similarity, and a
-retrieval pipeline. Milestone 3 (repo) adds multi-language project support
-through adapters: `oef detect` recognizes Python, Java, and TypeScript
-projects, and `oef check` runs Python quality capabilities, with Java and
-TypeScript quality adapters rolling out next.
+retrieval pipeline. AIM Milestone 6 adds multi-agent orchestration:
+workflows, shared state, coordination, and execution loops with retry.
+Milestone 3 (repo) adds multi-language project support through adapters:
+`oef detect` recognizes Python, Java, and TypeScript projects, and `oef check`
+runs Python quality capabilities, with Java and TypeScript quality adapters
+rolling out next.
 
 See the [roadmap](roadmap.md) for the step-by-step sequence and the
 [architecture overview](architecture/overview.md) for how the pieces fit
