@@ -7,6 +7,7 @@ import typer
 from oef import __version__
 from oef.config import CONFIG_FILENAME, ConfigError, Settings, load_settings
 from oef.diagnostics import run_diagnostics
+from oef.languages import detect_languages
 from oef.logging import configure_logging
 
 app = typer.Typer(
@@ -58,6 +59,50 @@ def info():
     typer.echo("Platform: Open Engineering Factory")
     typer.echo(f"Version: {__version__}")
     typer.echo("Runtime: Python")
+
+
+@app.command()
+def detect(
+    path: Annotated[
+        Path | None,
+        typer.Argument(
+            help="Project directory to inspect (defaults to current directory)."
+        ),
+    ] = None,
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Emit detected languages as JSON."),
+    ] = False,
+) -> None:
+    """Detect supported languages in a project directory."""
+    root = (path or Path.cwd()).resolve()
+    try:
+        detected = detect_languages(root)
+    except NotADirectoryError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=2) from exc
+
+    if json_output:
+        payload = [
+            {
+                "adapter": project.adapter,
+                "language": project.language,
+                "root": str(project.root),
+                "markers": list(project.markers),
+            }
+            for project in detected
+        ]
+        typer.echo(json.dumps(payload, indent=2))
+        return
+
+    if not detected:
+        typer.echo(f"No supported language detected in {root}")
+        return
+
+    typer.echo(f"Detected languages in {root}:")
+    for project in detected:
+        markers = ", ".join(project.markers)
+        typer.echo(f"- {project.language} ({project.adapter}): {markers}")
 
 
 @app.command()

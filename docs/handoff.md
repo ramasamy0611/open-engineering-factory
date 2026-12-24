@@ -7,9 +7,9 @@
 
 - Repository: `/Users/ramasamymolaiappan/workspace/open-engineering-factory`
 - Branch: `main`
-- Last pushed: `57dc608 feat: add security scanning integration (Milestone 2.5)`
-- Local Step 2.6 changes committed as:
-  `ci: add GitHub Actions quality pipeline (Milestone 2.6)`
+- Last pushed: `edfb768 ci: add GitHub Actions quality pipeline (Milestone 2.6)` (CI run #1 green)
+- Local Step 3.1 changes committed as:
+  `feat: add multi-language project detection (Milestone 3.1)`
   (awaiting user review before push)
 - IDE metadata: `.idea/` ignored via `.gitignore`; `.vscode/` removed.
 
@@ -31,23 +31,28 @@
 - [x] 2.3 Better diagnostics and health checks (`d9a2ebf`)
 - [x] 2.4 Test coverage reporting (`1eab63d`)
 - [x] 2.5 Security scanning integration (`57dc608`)
-- [x] 2.6 CI pipeline using GitHub Actions — completed locally, awaiting push review
+- [x] 2.6 CI pipeline using GitHub Actions (`edfb768`)
+
+### Milestone 3 — Multi-Language Project Support 🚧
+- [x] 3.1 Language detection & adapter foundation — completed locally, awaiting push review
+- [ ] 3.2 Python quality capabilities (lint, tests, coverage, security) — NEXT
+- [ ] 3.3 Java quality capabilities
+- [ ] 3.4 TypeScript quality capabilities
+- [ ] 3.5 Unified `oef check` across language adapters
 
 ### Later milestones
-- Language adapters: Python first, then Java & TypeScript (planned)
-- Agents, pipelines, providers, templates.
+- Agent, pipeline, provider, and template modules.
 
-### Next up after 2.6 push
-- Plan Milestone 3 — language adapter foundation (Python first, Java & TypeScript next)
+## Step 3.1 — completed locally
 
-## Step 2.6 — completed locally
-
-- [x] Added `.github/workflows/ci.yml` (push to `main`, PRs, manual dispatch; `contents: read`; concurrency cancel; 15-minute timeout)
-- [x] Pinned `actions/checkout v7.0.1` and `astral-sh/setup-uv v10.4.2` to full commit SHAs
-- [x] CI installs uv + Python 3.13, runs `uv sync --locked`, then `./scripts/check.sh`
-- [x] Added CI badge and CI notes to README
-- [x] Updated development setup, runbook, architecture overview (CI flow diagram), roadmap
-- [x] Validation: workflow YAML parses; Ruff clean; Bandit no issues; 35 tests; 94.64% coverage; pip-audit no known vulnerabilities
+- [x] Added `src/oef/languages/base.py` (`LanguageAdapter` protocol, `MarkerAdapter`, `DetectedProject`)
+- [x] Added Python, Java, and TypeScript detection adapters
+  - TypeScript matches `tsconfig.json` or `package.json` declaring `typescript`
+- [x] Added registry (`ADAPTERS`, `detect_languages()`) and package exports
+- [x] Added `oef detect [PATH] [--json]` CLI command
+- [x] Added `tests/unit/test_languages.py` and CLI detection tests
+- [x] Updated README, architecture overview, roadmap, vision, setup, runbook, handoff
+- [x] Validation: Ruff clean, Bandit no issues, 53 tests, 96.28% coverage, pip-audit no known vulnerabilities
 - [x] Committed locally with pre-commit checks passing
 - [ ] Pause for user review before `git push`
 
@@ -60,6 +65,8 @@
 - `uv run pip-audit --skip-editable`
 - `uv run oef doctor`
 - `uv run oef config`
+- `uv run oef detect .`
+- `uv run oef detect . --json`
 - Debug units → integration:
   `uv run pytest tests/unit/test_config.py::test_load_settings_reads_toml_file -vv`
   `uv run pytest tests/integration/test_cli_smoke.py -vv`
@@ -70,7 +77,8 @@
 - Config precedence: defaults → `oef.toml` → `OEF_*` env → CLI flags.
 - Coverage uses branch coverage and fails below 90%.
 - Security scans: Bandit (`src/` only) + pip-audit; targeted nosec only, no global skips.
-- Multi-language strategy: adapter-based capabilities, Python first, Java and TypeScript next.
 - CI pins Action commit SHAs; Python 3.13 on `ubuntu-latest`; reuses `scripts/check.sh`.
-- Next milestone: language adapter foundation (Python first, Java & TypeScript next).
+- Language detection uses `LanguageAdapter` protocol + default `MarkerAdapter`; registry lives in `src/oef/languages/registry.py`.
+- Detection supports Python, Java, TypeScript and never executes project code; `--json` returns structured results.
+- Next step 3.2: add Python quality capability adapter (lint, tests, coverage, security).
 - Production code must not contain IDE-specific files/config.

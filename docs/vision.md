@@ -28,15 +28,17 @@ preserving their standards.
 | Faster onboarding | Templates and pipelines encode best practices so new engineers and new repos start productive sooner. |
 | Safer AI adoption | Quality, coverage, and security checks are built first, before agents are trusted to change code. |
 | Vendor flexibility | Provider abstractions keep model choices open instead of locking workflows to one AI vendor. |
-| Lower total cost | Open source, minimal runtime dependencies, and incremental adoption starting from a single CLI command. |
+| Lower total cost | Open source, minimal runtime dependencies, and incremental adoption starting from one CLI command. |
 | Transparency and auditability | Local execution, structured JSON logs, and an open roadmap teams can inspect and extend. |
 
 ## Where we are today
 
-`oef` v0.1.0 provides the CLI foundation (`version`, `info`, `doctor`) and
-structured JSON logging. Milestone 2 builds the engineering quality
-foundation — configuration, richer diagnostics, coverage, security scanning,
-and CI — before AI agents and pipelines are introduced.
+`oef` v0.1.0 provides the CLI foundation (`version`, `info`, `doctor`,
+`detect`, `config`), structured JSON logging, and the completed Milestone 2
+engineering quality foundation (configuration, diagnostics, coverage, security
+scanning, and CI). Milestone 3 adds multi-language project support through
+adapters: `oef detect` currently recognizes Python, Java, and TypeScript
+projects, with quality capability adapters rolling out next.
 
 See the [roadmap](roadmap.md) for the step-by-step sequence and the
 [architecture overview](architecture/overview.md) for how the pieces fit

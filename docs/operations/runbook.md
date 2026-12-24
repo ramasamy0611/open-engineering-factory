@@ -22,6 +22,18 @@ Each check prints `[PASS]` or `[WARN]` with a detail message.
 | `uv: not found on PATH` | Install `uv` (https://docs.astral.sh/uv/) and ensure it is on `PATH`. |
 | `Git: not found on PATH` | Install Git and ensure it is on `PATH`. |
 
+## Language detection
+
+`uv run oef detect [PATH]` inspects project-root marker files and does not
+execute project code. `--json` emits structured results.
+
+| Symptom | Resolution |
+| --- | --- |
+| No supported language detected | Point at the project root and ensure markers such as `pyproject.toml`, `pom.xml`, `tsconfig.json`, or `package.json` (with a `typescript` dependency) exist. |
+| TypeScript not detected with `package.json` | Add `tsconfig.json` or declare `typescript` under dependencies, devDependencies, or peerDependencies. |
+| Multiple languages reported | Expected for polyglot repositories; each matching adapter lists its marker files. |
+| Exit code 2 with "Project directory not found" | Pass an existing directory path. |
+
 ## Security scans
 
 `./scripts/check.sh` runs two Python security scans:
@@ -30,8 +42,8 @@ Each check prints `[PASS]` or `[WARN]` with a detail message.
 - **pip-audit** (`uv run pip-audit --skip-editable`) — known vulnerabilities in
   installed dependencies
 
-Currently these scans cover Python. Java and TypeScript scanners will be added
-as language adapters.
+Security scanning currently covers Python (Bandit + pip-audit); Java and
+TypeScript security tools will be added with their adapter capabilities.
 
 | Symptom | Resolution |
 | --- | --- |

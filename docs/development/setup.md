@@ -19,9 +19,11 @@ through `uv run oef`.
 
 ```bash
 uv run oef doctor
+uv run oef detect .
 ```
 
-All checks should report `PASS`.
+All diagnostics should report `PASS`; detection should report Python (python)
+for this repository.
 
 ## Tests, linting, and security
 

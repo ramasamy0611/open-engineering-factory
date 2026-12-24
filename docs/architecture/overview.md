@@ -6,8 +6,9 @@ software engineering workflows.
 ## How it works today
 
 `oef` is a thin Typer CLI on top of small, testable modules. Implemented
-modules cover layered configuration, structured JSON logging, and
-environment/configuration diagnostics (`oef config`, `oef doctor`).
+modules cover layered configuration, structured JSON logging,
+environment/configuration diagnostics, and multi-language project detection
+(`oef config`, `oef doctor`, `oef detect`).
 
 ```mermaid
 flowchart TD
@@ -17,9 +18,11 @@ flowchart TD
     CLI --> Info["oef info"]
     CLI --> Doctor["oef doctor"]
     CLI --> Config["oef config"]
+    CLI --> Detect["oef detect"]
 
     Config --> Settings["config.py<br/>oef.toml · OEF_* env · CLI flags"]
     Doctor --> Diag["diagnostics.py<br/>environment checks"]
+    Detect --> Languages["languages/<br/>adapter registry · Python · Java · TypeScript"]
     Diag --> Checks{"Checks"}
     Checks --> Py["Python 3.13+"]
     Checks --> Venv["Virtual environment"]
@@ -30,7 +33,7 @@ flowchart TD
 
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef core fill:#dbeafe,stroke:#2563eb,color:#1e3a8a;
-    class CLI,Version,Info,Doctor,Config,Settings,Diag,Checks,Py,Venv,Pkg,Cfg,Uv,Git done;
+    class CLI,Version,Info,Doctor,Config,Detect,Settings,Languages,Diag,Checks,Py,Venv,Pkg,Cfg,Uv,Git done;
 ```
 
 ## Developer flow: `oef doctor`
@@ -52,6 +55,29 @@ flowchart TD
     class Dev,Term,Callback,Load,Log,Doctor,Checks,Out done;
     classDef err fill:#fee2e2,stroke:#dc2626,color:#7f1d1d;
     class Err err;
+```
+
+## Developer flow: `oef detect`
+
+What happens step by step from a developer running `uv run oef detect [PATH]`:
+
+```mermaid
+flowchart TD
+    Dev([Developer]) -->|"oef detect [PATH] [--json]"| CLI["Typer CLI: detect()"]
+    CLI --> Root["1. Resolve target directory<br/>(default: current directory)"]
+    Root --> Registry["2. detect_languages(root)<br/>registry.py"]
+    Registry --> Adapters["3. For each adapter:<br/>Python · Java · TypeScript"]
+    Adapters --> Match{"Root marker files match?"}
+    Match -->|yes| Result["4. DetectedProject:<br/>adapter · language · root · markers"]
+    Match -->|no| Skip["Adapter skipped"]
+    Result --> Output["5. Text lines or --json array"]
+    Skip --> Output
+    Root -->|not a directory| Error["Error to stderr + exit 2"]
+
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
+    classDef err fill:#fee2e2,stroke:#dc2626,color:#7f1d1d;
+    class Dev,CLI,Root,Registry,Adapters,Match,Result,Skip,Output done;
+    class Error err;
 ```
 
 ## Developer flow: local quality gate
@@ -97,38 +123,33 @@ flowchart TD
     class Fail fail;
 ```
 
-## Language adapters (planned)
+## Language adapters
 
-OEF is intended to validate applications written in any major language. The
-design is adapter-based so pipelines and AI agents stay language-agnostic:
-detect the project ecosystem, select the matching language adapter, and return
-normalized results for the same capabilities.
-
-Python is implemented first; Java and TypeScript adapters are planned next.
-Today the Python tools below run against this repository via
-`./scripts/check.sh`; automatic project detection and external-project
-adapters are future work.
+OEF validates applications written in any major language through language
+adapters. The adapter contract, registry, and project detection are implemented
+for Python, Java, and TypeScript (`oef detect`). Capability execution — lint,
+tests, coverage, security, build — is the next layer, starting with Python.
 
 ```mermaid
 flowchart TD
-    Dev([Developer]) -->|"oef quality"| Detect["Project detection (planned)<br/>pyproject.toml · pom.xml/build.gradle · package.json/tsconfig.json"]
-    Detect --> Py["Python adapter (first)<br/>Ruff · pytest + coverage · Bandit · pip-audit"]
-    Detect -.-> Java["Java adapter (planned)<br/>Checkstyle/PMD · JUnit + JaCoCo · SpotBugs · dependency audit"]
-    Detect -.-> TS["TypeScript adapter (planned)<br/>ESLint · Vitest/Jest + coverage · npm/pnpm audit"]
-    Py --> Cap["Common capability interface (planned)<br/>diagnostics · lint · tests · coverage · security · build"]
+    Dev([Developer]) -->|"oef detect"| Detect["Project detection (implemented)<br/>pyproject.toml · pom.xml/build.gradle · tsconfig.json/package.json"]
+    Detect --> Py["Python adapter (first)<br/>✅ detection · next: Ruff · pytest + coverage · Bandit · pip-audit"]
+    Detect --> Java["Java adapter<br/>✅ detection · next: Checkstyle/PMD · JUnit + JaCoCo · SpotBugs · dependency audit"]
+    Detect --> TS["TypeScript adapter<br/>✅ detection · next: ESLint · Vitest/Jest + coverage · npm/pnpm audit"]
+    Py -.-> Cap["Common capability interface (planned)<br/>diagnostics · lint · tests · coverage · security · build"]
     Java -.-> Cap
     TS -.-> Cap
     Cap --> Pipelines["Pipelines / AI agents (planned)"]
 
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef planned fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray: 4 3;
-    class Dev,Py done;
-    class Detect,Java,TS,Cap,Pipelines planned;
+    class Dev,Detect,Py,Java,TS done;
+    class Cap,Pipelines planned;
 ```
 
-| Capability | Python | Java (planned) | TypeScript (planned) |
+| Capability | Python | Java (capabilities planned) | TypeScript (capabilities planned) |
 | --- | --- | --- | --- |
-| Project detection | `pyproject.toml`, `requirements*.txt` | `pom.xml`, `build.gradle(.kts)` | `package.json`, `tsconfig.json` |
+| Project detection | `pyproject.toml`, `requirements*.txt`, `setup.py`, `setup.cfg`, `Pipfile` | `pom.xml`, `build.gradle(.kts)`, `settings.gradle(.kts)` | `tsconfig.json` or `package.json` (`typescript` dependency) |
 | Environment diagnostics | `oef doctor` (current Python checks) | JDK, Maven/Gradle checks | Node, package manager checks |
 | Lint | Ruff | Checkstyle/PMD | ESLint |
 | Tests + coverage | pytest + pytest-cov (90% branch gate) | JUnit + JaCoCo | Vitest/Jest + coverage |

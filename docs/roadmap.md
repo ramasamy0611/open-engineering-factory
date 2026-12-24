@@ -24,7 +24,20 @@ and external Python (and other) projects — before introducing AI agents.
 | 2.5 | Security scanning integration | ✅ Complete |
 | 2.6 | CI pipeline using GitHub Actions | ✅ Complete |
 
-### Guiding principle
+## Milestone 3 — Multi-Language Project Support 🚧 In Progress
+
+Goal: validate applications across major languages through a shared adapter
+interface, starting with Python, Java, and TypeScript.
+
+| Step | Capability | Status |
+| --- | --- | --- |
+| 3.1 | Language detection & adapter foundation (Python, Java, TypeScript) | ✅ Complete |
+| 3.2 | Python quality capabilities (lint, tests, coverage, security) | Planned |
+| 3.3 | Java quality capabilities | Planned |
+| 3.4 | TypeScript quality capabilities | Planned |
+| 3.5 | Unified `oef check` across language adapters | Planned |
+
+## Guiding principle
 
 OEF should eventually be able to validate not only itself, but also external
 Python and other software projects. Each capability is built incrementally,
@@ -37,9 +50,9 @@ implements the same capabilities (diagnostics, lint, tests, coverage, security
 scanning, build) for one ecosystem, so pipelines and AI agents stay
 language-agnostic.
 
-1. **Python** — first implementation (current quality tooling)
-2. **Java** — planned adapter
-3. **TypeScript** — planned adapter
+1. **Python** — first implementation (detection + current quality tooling; capability adapter next)
+2. **Java** — detection implemented; quality capabilities planned
+3. **TypeScript** — detection implemented; quality capabilities planned
 4. Additional major ecosystems via the same adapter interface
 
 ## Later milestones

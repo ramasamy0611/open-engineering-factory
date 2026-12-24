@@ -16,9 +16,9 @@ without leaving their own environment.
 to every team, using open, vendor-neutral tooling that augments engineers
 while preserving their standards.
 
-> **Status: v0.1.0** — a working `oef` CLI with environment diagnostics
-> (`oef doctor`) and structured logging, laying the foundation for the rest
-> of the platform.
+> **Status: v0.1.0** — engineering quality foundation complete (configuration,
+> structured logging, diagnostics, coverage, security scanning, CI) plus
+> multi-language project detection (`oef detect`).
 
 ## Who it is for
 
@@ -37,9 +37,9 @@ while preserving their standards.
 | Lower total cost | Open source, minimal runtime dependencies, and incremental adoption starting from one CLI command. |
 | Transparency and auditability | Local execution, structured JSON logs, and an open roadmap teams can inspect and extend. |
 
-Today `oef doctor` delivers the first of these benefits; the rest is tracked
-in the [roadmap](docs/roadmap.md). See [Vision & value](docs/vision.md) for
-the longer version.
+Today `oef doctor` and `oef detect` deliver the first of these benefits; the
+rest is tracked in the [roadmap](docs/roadmap.md). See
+[Vision & value](docs/vision.md) for the longer version.
 
 ## Architecture at a glance
 
@@ -48,6 +48,7 @@ flowchart LR
     Dev([Developer]) -->|"oef ..."| CLI["oef CLI"]
 
     CLI --> Diag["diagnostics ✅"]
+    CLI --> Lang["language detection ✅"]
     CLI --> Tpl["templates 🔲"]
     CLI --> Pipe["pipelines 🔲"]
     CLI --> Agents["agents 🔲"]
@@ -61,7 +62,7 @@ flowchart LR
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef planned fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray: 4 3;
     classDef ext fill:#fef3c7,stroke:#d97706,color:#78350f;
-    class Diag done;
+    class Diag,Lang done;
     class Tpl,Pipe,Agents,Prov planned;
     class Models ext;
 ```
@@ -72,8 +73,9 @@ flowchart LR
 ## Language support
 
 OEF is designed to validate projects across major languages through language
-adapters. The quality foundation starts with Python (Bandit + pip-audit for
-security); Java and TypeScript adapters are planned next.
+adapters. Project detection (`oef detect`) supports Python, Java, and
+TypeScript today. Python quality capabilities are implemented first; Java and
+TypeScript quality capability adapters are planned next.
 
 ## Requirements
 
@@ -98,6 +100,8 @@ uv run oef version
 uv run oef info
 uv run oef doctor
 uv run oef config
+uv run oef detect .
+uv run oef detect . --json
 ```
 
 `oef doctor` runs environment diagnostics and reports PASS/WARN for:
@@ -108,6 +112,17 @@ uv run oef config
 - Configuration validity and logging level
 - `uv` availability
 - Git availability
+
+### Language detection
+
+`oef detect [PATH]` inspects project-root marker files without executing project
+code:
+
+- Python: `pyproject.toml`, `requirements*.txt`, `setup.py`, `setup.cfg`, `Pipfile`
+- Java: `pom.xml`, `build.gradle`, `build.gradle.kts`, `settings.gradle*`
+- TypeScript: `tsconfig.json` or a `package.json` declaring the `typescript` dependency
+
+Use `--json` for structured output suitable for pipelines and AI agents.
 
 ## Configuration
 
