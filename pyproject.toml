@@ -18,6 +18,7 @@ oef = "oef.cli.main:app"
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
 ]
 
@@ -27,3 +28,11 @@ packages = ["src/oef"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.coverage.run]
+branch = true
+source = ["oef"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true

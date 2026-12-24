@@ -27,9 +27,13 @@ All checks should report `PASS`.
 
 ```bash
 uv run pytest
+uv run pytest --cov=oef --cov-report=term-missing
 uv run ruff check .
 ./scripts/check.sh
 ```
+
+Coverage uses branch coverage for the `oef` package and fails if total coverage
+drops below 90% (configured under `[tool.coverage.*]` in `pyproject.toml`).
 
 Test layout:
 

@@ -20,7 +20,7 @@ and external Python (and other) projects — before introducing AI agents.
 | 2.1 | Structured logging | ✅ Complete |
 | 2.2 | Configuration management | ✅ Complete |
 | 2.3 | Better diagnostics and health checks | ✅ Complete |
-| 2.4 | Test coverage reporting | Planned |
+| 2.4 | Test coverage reporting | ✅ Complete |
 | 2.5 | Security scanning integration | Planned |
 | 2.6 | CI pipeline using GitHub Actions | Planned |
 

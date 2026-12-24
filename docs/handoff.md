@@ -7,9 +7,9 @@
 
 - Repository: `/Users/ramasamymolaiappan/workspace/open-engineering-factory`
 - Branch: `main`
-- Last pushed: `c0ab69c feat: add layered configuration management (Milestone 2.2)`
-- Local Step 2.3 changes committed as:
-  `feat: improve diagnostics and health checks (Milestone 2.3)`
+- Last pushed: `d9a2ebf feat: improve diagnostics and health checks (Milestone 2.3)`
+- Local Step 2.4 changes committed as:
+  `test: add coverage reporting (Milestone 2.4)`
   (awaiting user review before push)
 - IDE metadata: `.idea/` ignored via `.gitignore`; `.vscode/` removed.
 
@@ -28,25 +28,22 @@
 ### Milestone 2 — Engineering Quality Foundation
 - [x] 2.1 Structured logging (`e72d7bf`)
 - [x] 2.2 Configuration management (`c0ab69c`)
-- [x] 2.3 Better diagnostics and health checks — committed locally, awaiting push review
-- [ ] 2.4 Test coverage reporting — NEXT
-- [ ] 2.5 Security scanning integration
+- [x] 2.3 Better diagnostics and health checks (`d9a2ebf`)
+- [x] 2.4 Test coverage reporting — completed locally, awaiting push review
+- [ ] 2.5 Security scanning integration — NEXT
 - [ ] 2.6 CI pipeline using GitHub Actions
 
 ### Later milestones
 - Agents, pipelines, providers, templates.
 
-## Step 2.3 — completed locally
+## Step 2.4 — completed locally
 
-- [x] `src/oef/diagnostics.py`
-  - `CheckResult` is a `NamedTuple`
-  - Added `Configuration` check via `load_settings()`
-  - Added `uv` check and shared `_check_command()`
-- [x] `tests/unit/test_diagnostics.py`
-  - `./scripts/check.sh`: ruff clean, 35 tests passed
-- [x] Docs updated: README, runbook, architecture overview, roadmap
-- [x] Added developer flow diagram (`oef doctor`) to architecture docs
-- [x] `.gitignore` ignores `.idea/`
+- [x] Added `pytest-cov 7.1.0` (with `coverage 7.18.0`) dev dependency
+- [x] Configured branch coverage for `oef` with 90% minimum gate in `pyproject.toml`
+- [x] Updated `scripts/check.sh` to report coverage
+- [x] Ignored coverage artifacts in `.gitignore`
+- [x] Updated README and development setup docs
+- [x] Validation: 35 tests passed, 94.64% branch coverage
 - [x] Committed locally with pre-commit checks passing
 - [ ] Pause for user review before `git push`
 
@@ -54,6 +51,7 @@
 
 - `./scripts/check.sh`
 - `uv run pytest`
+- `uv run pytest --cov=oef --cov-report=term-missing`
 - `uv run oef doctor`
 - `uv run oef config`
 - Debug units → integration:
@@ -64,4 +62,5 @@
 
 - No `pydantic-settings`: stdlib `tomllib` + Pydantic models keeps deps minimal.
 - Config precedence: defaults → `oef.toml` → `OEF_*` env → CLI flags.
+- Coverage uses branch coverage and fails below 90%.
 - Production code must not contain IDE-specific files/config.

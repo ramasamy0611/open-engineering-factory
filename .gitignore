@@ -2,6 +2,10 @@
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
 *.py[cod]
 .env
 .env.*

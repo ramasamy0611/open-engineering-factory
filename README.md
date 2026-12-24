@@ -127,6 +127,9 @@ Precedence: defaults < `oef.toml` < environment < CLI flags. See
 # Run tests
 uv run pytest
 
+# Run tests with coverage report (fails below 90%)
+uv run pytest --cov=oef --cov-report=term-missing
+
 # Lint and format check
 uv run ruff check .
 
