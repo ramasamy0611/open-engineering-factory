@@ -36,10 +36,12 @@ preserving their standards.
 `oef` v0.1.0 provides the CLI foundation (`version`, `info`, `doctor`,
 `detect`, `check`, `config`), structured JSON logging, and the completed
 Milestone 2 engineering quality foundation (configuration, diagnostics,
-coverage, security scanning, and CI). Milestone 3 adds multi-language project
-support through adapters: `oef detect` recognizes Python, Java, and TypeScript
-projects, and `oef check` runs Python quality capabilities, with Java and
-TypeScript quality adapters rolling out next.
+coverage, security scanning, and CI). AIM Milestone 3 adds AI provider
+abstraction: OpenAI, Anthropic, Gemini, and Ollama providers with a shared
+`Provider` protocol and `ProviderRegistry`. Milestone 3 (repo) adds
+multi-language project support through adapters: `oef detect` recognizes
+Python, Java, and TypeScript projects, and `oef check` runs Python quality
+capabilities, with Java and TypeScript quality adapters rolling out next.
 
 See the [roadmap](roadmap.md) for the step-by-step sequence and the
 [architecture overview](architecture/overview.md) for how the pieces fit
