@@ -16,7 +16,9 @@ flowchart TD
     CLI --> Version["oef version"]
     CLI --> Info["oef info"]
     CLI --> Doctor["oef doctor"]
+    CLI --> Config["oef config"]
 
+    Config --> Settings["config.py<br/>oef.toml · OEF_* env · CLI flags"]
     Doctor --> Diag["diagnostics.py<br/>environment checks"]
     Diag --> Checks{"Checks"}
     Checks --> Py["Python 3.13+"]
@@ -26,7 +28,7 @@ flowchart TD
 
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef core fill:#dbeafe,stroke:#2563eb,color:#1e3a8a;
-    class CLI,Version,Info,Doctor,Diag,Checks,Py,Venv,Pkg,Git done;
+    class CLI,Version,Info,Doctor,Config,Settings,Diag,Checks,Py,Venv,Pkg,Git done;
 ```
 
 ## Where it's headed (planned)
@@ -64,7 +66,8 @@ Legend: ✅/green = implemented, 🔲/dashed = planned.
 
 | Path | Responsibility | Status |
 | --- | --- | --- |
-| `src/oef/cli/main.py` | Typer CLI entry point (`version`, `info`, `doctor`) | Implemented |
+| `src/oef/cli/main.py` | Typer CLI entry point (`version`, `info`, `doctor`, `config`) | Implemented |
+| `src/oef/config.py` | Typed layered configuration (`oef.toml`, `OEF_*` env, CLI overrides) | Implemented |
 | `src/oef/diagnostics.py` | Environment health checks used by `oef doctor` | Implemented |
 | `src/oef/logging.py` | Structured JSON logging for the `oef` logger hierarchy | Implemented |
 | `src/oef/agents/` | Agent implementations | Planned |

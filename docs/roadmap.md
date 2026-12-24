@@ -18,7 +18,7 @@ and external Python (and other) projects — before introducing AI agents.
 | Step | Capability | Status |
 | --- | --- | --- |
 | 2.1 | Structured logging | ✅ Complete |
-| 2.2 | Configuration management | Planned |
+| 2.2 | Configuration management | ✅ Complete |
 | 2.3 | Better diagnostics and health checks | Planned |
 | 2.4 | Test coverage reporting | Planned |
 | 2.5 | Security scanning integration | Planned |

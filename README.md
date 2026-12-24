@@ -89,6 +89,7 @@ uv run oef --help
 uv run oef version
 uv run oef info
 uv run oef doctor
+uv run oef config
 ```
 
 `oef doctor` runs environment diagnostics and reports PASS/WARN for:
@@ -97,6 +98,26 @@ uv run oef doctor
 - Active virtual environment
 - Required packages (`pydantic`, `typer`)
 - Git availability
+
+## Configuration
+
+OEF reads settings from `oef.toml` (searched upward from the current
+directory), `OEF_*` environment variables, and CLI flags:
+
+```toml
+[logging]
+level = "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+```
+
+```bash
+uv run oef config                                    # show effective settings
+env OEF_LOGGING__LEVEL=DEBUG uv run oef config       # env override
+uv run oef --log-level DEBUG config                  # CLI override
+uv run oef --config path/to/oef.toml config
+```
+
+Precedence: defaults < `oef.toml` < environment < CLI flags. See
+[Configuration](docs/configuration.md) for details.
 
 ## Development
 
@@ -115,6 +136,7 @@ See:
 
 - [Vision & value](docs/vision.md)
 - [Architecture overview](docs/architecture/overview.md)
+- [Configuration](docs/configuration.md)
 - [Roadmap](docs/roadmap.md)
 - [Development setup](docs/development/setup.md)
 - [Operations runbook](docs/operations/runbook.md)
