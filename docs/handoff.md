@@ -7,7 +7,7 @@
 
 - Repository: `/Users/ramasamymolaiappan/workspace/open-engineering-factory`
 - Branch: `main`
-- Last pushed: `055754d feat: add agent framework (AIM Milestone 4)`
+- Last pushed: `468e30f feat: add RAG and codebase intelligence (AIM Milestone 5)`
 - Origin/main is in sync with local main.
 - IDE metadata: `.idea/` ignored via `.gitignore`; `.vscode/` removed.
 
@@ -65,10 +65,19 @@
 - Validation: 139 tests pass, Ruff clean, Bandit clean
 - Committed and pushed to `origin/main`
 
-### AIM Milestone 5 — RAG and codebase intelligence 🔲 NEXT
-- Embeddings, vector databases, retrieval
-- Codebase and documentation retrieval
-- Context augmentation for agents
+### AIM Milestone 5 — RAG and codebase intelligence ✅ (`468e30f`)
+- `src/oef/rag/base.py` — `Document`, `Chunk`, `RetrievalResult`, `Embedder`/`Retriever` protocols, `RAGError`
+- `src/oef/rag/chunker.py` — `TextChunker` (line-based sliding window)
+- `src/oef/rag/vector_store.py` — `InMemoryVectorStore` (cosine similarity search)
+- `src/oef/rag/retriever.py` — `SimpleRetriever` (chunk -> embed -> store -> search)
+- 27 unit tests, all passing
+- Validation: 166 tests pass, Ruff clean, Bandit clean
+- Committed and pushed to `origin/main`
+
+### AIM Milestone 6 — Multi-agent orchestration 🔲 NEXT
+- Coordination, state management, evaluation
+- Agent execution loops (coding -> testing -> retry)
+- Multi-agent workflows
 
 ## Step 3.2 — completed and pushed (`482f9f7`)
 
@@ -112,4 +121,4 @@
 - Capability layer lives in `src/oef/capabilities.py`: `CapabilityResult` + injectable `CommandRunner`; external tools run via fixed argv (`sys.executable -m`), no shell, 300s timeout, targeted `# nosec`.
 - Provider layer lives in `src/oef/providers/`: `Provider` protocol + `ProviderRegistry`; HTTP calls via `HttpClient`; provider implementations injectable via `http` param for testing.
 - Production code must not contain IDE-specific files/config.
-- Next step: AIM Milestone 5 — RAG and codebase intelligence (embeddings, vector databases, retrieval).
+- Next step: AIM Milestone 6 — Multi-agent orchestration (coordination, state management, evaluation).
