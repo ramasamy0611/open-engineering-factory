@@ -66,6 +66,7 @@ Legend: ✅/green = implemented, 🔲/dashed = planned.
 | --- | --- | --- |
 | `src/oef/cli/main.py` | Typer CLI entry point (`version`, `info`, `doctor`) | Implemented |
 | `src/oef/diagnostics.py` | Environment health checks used by `oef doctor` | Implemented |
+| `src/oef/logging.py` | Structured JSON logging for the `oef` logger hierarchy | Implemented |
 | `src/oef/agents/` | Agent implementations | Planned |
 | `src/oef/pipelines/` | Workflow/pipeline orchestration | Planned |
 | `src/oef/providers/` | Model/provider integrations | Planned |
