@@ -2,29 +2,42 @@
 
 **Open-source AI-powered software engineering platform.**
 
-OEF helps companies turn engineering work into reliable, repeatable
-workflows — one open CLI for project health checks, quality standards, and
-(planned) AI agents, pipelines, providers, and templates.
+## What is OEF?
+
+Open Engineering Factory (`oef`) is an open-source, AI-powered software
+engineering platform. It packages engineering best practices into a single
+CLI so teams can check project health, enforce quality standards, and — on
+the roadmap — orchestrate AI agents, reusable workflows, and model providers
+without leaving their own environment.
+
+**Vision:** make high-quality software engineering repeatable and accessible
+to every team, using open, vendor-neutral tooling that augments engineers
+while preserving their standards.
 
 > **Status: v0.1.0** — a working `oef` CLI with environment diagnostics
 > (`oef doctor`) and structured logging, laying the foundation for the rest
 > of the platform.
 
-## Why OEF for companies
+## Who it is for
 
-- **Consistent quality gates** — validate environments and projects the same
-  way across teams.
-- **Faster onboarding** — reusable templates and pipelines encode best
-  practices so engineers start productive sooner.
-- **No AI vendor lock-in** — pluggable providers keep model choices open.
-- **Safer automation** — diagnostics, logging, coverage, and security checks
-  come before agents are allowed to change code.
-- **Open and extensible** — inspect, self-host, and adapt the platform to your
-  own engineering standards.
+- Engineering teams adopting AI coding tools that need guardrails.
+- Platform teams standardizing quality across many repositories.
+- Companies that need transparent, self-hostable automation.
+
+## Benefits for companies
+
+| Benefit | What it means |
+| --- | --- |
+| Consistent quality gates | One diagnostics and validation layer applied the same way across teams and projects. |
+| Faster onboarding | Templates and pipelines encode best practices so new engineers and new repos start productive sooner. |
+| Safer AI adoption | Quality, coverage, and security checks come first, before agents are trusted to change code. |
+| Vendor flexibility | Provider abstractions keep model choices open instead of locking workflows to one AI vendor. |
+| Lower total cost | Open source, minimal runtime dependencies, and incremental adoption starting from one CLI command. |
+| Transparency and auditability | Local execution, structured JSON logs, and an open roadmap teams can inspect and extend. |
 
 Today `oef doctor` delivers the first of these benefits; the rest is tracked
 in the [roadmap](docs/roadmap.md). See [Vision & value](docs/vision.md) for
-the short company pitch.
+the longer version.
 
 ## Architecture at a glance
 
