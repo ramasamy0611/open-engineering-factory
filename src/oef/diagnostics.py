@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import importlib.metadata
 import shutil
-import subprocess
+import subprocess  # nosec B404
 import sys
 from typing import NamedTuple
 
@@ -60,12 +60,14 @@ def _check_config() -> CheckResult:
 
 
 def _check_command(name: str, command: str) -> CheckResult:
+    """Run a fixed `--version` command for an executable found on PATH."""
     executable = shutil.which(command)
     if executable is None:
         return CheckResult(name, False, "not found on PATH")
 
     try:
-        result = subprocess.run(
+        # Fixed args, resolved executable path, shell=False (default).
+        result = subprocess.run(  # nosec B603
             [executable, "--version"],
             capture_output=True,
             text=True,

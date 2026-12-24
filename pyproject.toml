@@ -17,6 +17,8 @@ oef = "oef.cli.main:app"
 
 [dependency-groups]
 dev = [
+    "bandit>=1.9.4",
+    "pip-audit>=2.10.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
@@ -36,3 +38,6 @@ source = ["oef"]
 [tool.coverage.report]
 fail_under = 90
 show_missing = true
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]

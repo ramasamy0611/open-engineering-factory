@@ -22,6 +22,24 @@ Each check prints `[PASS]` or `[WARN]` with a detail message.
 | `uv: not found on PATH` | Install `uv` (https://docs.astral.sh/uv/) and ensure it is on `PATH`. |
 | `Git: not found on PATH` | Install Git and ensure it is on `PATH`. |
 
+## Security scans
+
+`./scripts/check.sh` runs two Python security scans:
+
+- **Bandit** (`uv run bandit -c pyproject.toml -r src`) — static analysis of `src/`
+- **pip-audit** (`uv run pip-audit --skip-editable`) — known vulnerabilities in
+  installed dependencies
+
+Currently these scans cover Python. Java and TypeScript scanners will be added
+as language adapters.
+
+| Symptom | Resolution |
+| --- | --- |
+| Bandit reports BXXX | Fix the finding. If the risk is accepted, suppress only that check with a targeted `# nosec BXXX` comment and explain why — never disable the rule globally. |
+| pip-audit reports a vulnerability | Upgrade the affected package: `uv lock --upgrade-package <name>`, then `uv sync`, and re-run `./scripts/check.sh`. |
+| pip-audit cannot fetch vulnerability data | Check network/proxy access to PyPI and re-run. Offline, run the other checks individually. |
+| Bandit config error | Run from the repository root and confirm `-c pyproject.toml` is passed. |
+
 ## Release/version updates
 
 Update the version in both `pyproject.toml` and `src/oef/__init__.py`.

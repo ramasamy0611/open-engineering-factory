@@ -23,17 +23,26 @@ uv run oef doctor
 
 All checks should report `PASS`.
 
-## Tests and linting
+## Tests, linting, and security
 
 ```bash
 uv run pytest
 uv run pytest --cov=oef --cov-report=term-missing
 uv run ruff check .
+uv run bandit -c pyproject.toml -r src
+uv run pip-audit --skip-editable
 ./scripts/check.sh
 ```
 
 Coverage uses branch coverage for the `oef` package and fails if total coverage
 drops below 90% (configured under `[tool.coverage.*]` in `pyproject.toml`).
+
+Security scanning uses Bandit on Python source under `src/` (configured under
+`[tool.bandit]` in `pyproject.toml`) and pip-audit for installed dependencies.
+pip-audit needs network access to fetch vulnerability data. Both scans run in
+`./scripts/check.sh`. If Bandit reports an accepted risk, suppress only that
+specific check with a targeted `# nosec BXXX` comment and explain why — do not
+disable rules globally.
 
 Test layout:
 

@@ -54,6 +54,69 @@ flowchart TD
     class Err err;
 ```
 
+## Developer flow: local quality gate
+
+What happens step by step from a developer running `./scripts/check.sh`:
+
+```mermaid
+flowchart TD
+    Dev([Developer]) -->|"./scripts/check.sh"| Script["scripts/check.sh<br/>set -euo pipefail"]
+    Script --> Ruff["1. ruff check .<br/>lint and style"]
+    Ruff --> Bandit["2. bandit -r src<br/>Python static security scan"]
+    Bandit --> Tests["3. pytest --cov=oef<br/>tests + 90% branch coverage gate"]
+    Tests --> Audit["4. pip-audit --skip-editable<br/>dependency vulnerability scan"]
+    Audit --> Done["All pass → exit 0"]
+
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
+    class Dev,Script,Ruff,Bandit,Tests,Audit,Done done;
+```
+
+`set -e` stops the script at the first failing step, so a broken lint,
+security finding, failed test, low coverage, or vulnerable dependency blocks
+the quality gate with a non-zero exit code.
+
+## Language adapters (planned)
+
+OEF is intended to validate applications written in any major language. The
+design is adapter-based so pipelines and AI agents stay language-agnostic:
+detect the project ecosystem, select the matching language adapter, and return
+normalized results for the same capabilities.
+
+Python is implemented first; Java and TypeScript adapters are planned next.
+Today the Python tools below run against this repository via
+`./scripts/check.sh`; automatic project detection and external-project
+adapters are future work.
+
+```mermaid
+flowchart TD
+    Dev([Developer]) -->|"oef quality"| Detect["Project detection (planned)<br/>pyproject.toml · pom.xml/build.gradle · package.json/tsconfig.json"]
+    Detect --> Py["Python adapter (first)<br/>Ruff · pytest + coverage · Bandit · pip-audit"]
+    Detect -.-> Java["Java adapter (planned)<br/>Checkstyle/PMD · JUnit + JaCoCo · SpotBugs · dependency audit"]
+    Detect -.-> TS["TypeScript adapter (planned)<br/>ESLint · Vitest/Jest + coverage · npm/pnpm audit"]
+    Py --> Cap["Common capability interface (planned)<br/>diagnostics · lint · tests · coverage · security · build"]
+    Java -.-> Cap
+    TS -.-> Cap
+    Cap --> Pipelines["Pipelines / AI agents (planned)"]
+
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
+    classDef planned fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray: 4 3;
+    class Dev,Py done;
+    class Detect,Java,TS,Cap,Pipelines planned;
+```
+
+| Capability | Python | Java (planned) | TypeScript (planned) |
+| --- | --- | --- | --- |
+| Project detection | `pyproject.toml`, `requirements*.txt` | `pom.xml`, `build.gradle(.kts)` | `package.json`, `tsconfig.json` |
+| Environment diagnostics | `oef doctor` (current Python checks) | JDK, Maven/Gradle checks | Node, package manager checks |
+| Lint | Ruff | Checkstyle/PMD | ESLint |
+| Tests + coverage | pytest + pytest-cov (90% branch gate) | JUnit + JaCoCo | Vitest/Jest + coverage |
+| Security scan | Bandit + pip-audit (implemented) | SpotBugs/PMD + OWASP Dependency-Check or Trivy | ESLint security rules + npm/pnpm audit |
+| Build | hatchling + uv | Maven/Gradle | `tsc` / bundler |
+
+Adapters should invoke external tools only when available and report a clear
+diagnostic when a language toolchain is missing, instead of crashing the whole
+run.
+
 ## Where it's headed (planned)
 
 The roadmap turns `oef` into a modular platform: templates and pipelines
@@ -93,6 +156,7 @@ Legend: ✅/green = implemented, 🔲/dashed = planned.
 | `src/oef/config.py` | Typed layered configuration (`oef.toml`, `OEF_*` env, CLI overrides) | Implemented |
 | `src/oef/diagnostics.py` | Environment and configuration health checks used by `oef doctor` | Implemented |
 | `src/oef/logging.py` | Structured JSON logging for the `oef` logger hierarchy | Implemented |
+| `src/oef/languages/` | Language adapters (Python first, Java/TypeScript planned) | Planned |
 | `src/oef/agents/` | Agent implementations | Planned |
 | `src/oef/pipelines/` | Workflow/pipeline orchestration | Planned |
 | `src/oef/providers/` | Model/provider integrations | Planned |
@@ -104,3 +168,5 @@ Legend: ✅/green = implemented, 🔲/dashed = planned.
 - Return structured results from diagnostics so they are easy to test.
 - Centralize the package version in `oef.__version__`.
 - Keep runtime dependencies minimal; add packages only when used.
+- Keep quality capabilities language-agnostic behind adapter interfaces, with
+  Python first and Java/TypeScript next.

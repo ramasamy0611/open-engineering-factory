@@ -7,9 +7,9 @@
 
 - Repository: `/Users/ramasamymolaiappan/workspace/open-engineering-factory`
 - Branch: `main`
-- Last pushed: `d9a2ebf feat: improve diagnostics and health checks (Milestone 2.3)`
-- Local Step 2.4 changes committed as:
-  `test: add coverage reporting (Milestone 2.4)`
+- Last pushed: `1eab63d test: add coverage reporting (Milestone 2.4)`
+- Local Step 2.5 changes committed as:
+  `feat: add security scanning integration (Milestone 2.5)`
   (awaiting user review before push)
 - IDE metadata: `.idea/` ignored via `.gitignore`; `.vscode/` removed.
 
@@ -29,21 +29,23 @@
 - [x] 2.1 Structured logging (`e72d7bf`)
 - [x] 2.2 Configuration management (`c0ab69c`)
 - [x] 2.3 Better diagnostics and health checks (`d9a2ebf`)
-- [x] 2.4 Test coverage reporting — completed locally, awaiting push review
-- [ ] 2.5 Security scanning integration — NEXT
-- [ ] 2.6 CI pipeline using GitHub Actions
+- [x] 2.4 Test coverage reporting (`1eab63d`)
+- [x] 2.5 Security scanning integration — completed locally, awaiting push review
+- [ ] 2.6 CI pipeline using GitHub Actions — NEXT
 
 ### Later milestones
+- Language adapters: Python first, then Java & TypeScript (planned)
 - Agents, pipelines, providers, templates.
 
-## Step 2.4 — completed locally
+## Step 2.5 — completed locally
 
-- [x] Added `pytest-cov 7.1.0` (with `coverage 7.18.0`) dev dependency
-- [x] Configured branch coverage for `oef` with 90% minimum gate in `pyproject.toml`
-- [x] Updated `scripts/check.sh` to report coverage
-- [x] Ignored coverage artifacts in `.gitignore`
-- [x] Updated README and development setup docs
-- [x] Validation: 35 tests passed, 94.64% branch coverage
+- [x] Added `bandit 1.9.4` and `pip-audit 2.10.1` dev dependencies
+- [x] Configured Bandit under `[tool.bandit]` in `pyproject.toml`
+- [x] Added targeted `# nosec B404` / `# nosec B603` comments with justification in `src/oef/diagnostics.py`
+- [x] Updated `scripts/check.sh` with Bandit and pip-audit
+- [x] Updated README, development setup, runbook, architecture overview, roadmap
+- [x] Documented multi-language adapter strategy: Python first, then Java and TypeScript
+- [x] Validation: Ruff clean, Bandit no issues, 35 tests, 94.64% coverage, pip-audit no known vulnerabilities
 - [x] Committed locally with pre-commit checks passing
 - [ ] Pause for user review before `git push`
 
@@ -52,6 +54,8 @@
 - `./scripts/check.sh`
 - `uv run pytest`
 - `uv run pytest --cov=oef --cov-report=term-missing`
+- `uv run bandit -c pyproject.toml -r src`
+- `uv run pip-audit --skip-editable`
 - `uv run oef doctor`
 - `uv run oef config`
 - Debug units → integration:
@@ -63,4 +67,6 @@
 - No `pydantic-settings`: stdlib `tomllib` + Pydantic models keeps deps minimal.
 - Config precedence: defaults → `oef.toml` → `OEF_*` env → CLI flags.
 - Coverage uses branch coverage and fails below 90%.
+- Security scans: Bandit (`src/` only) + pip-audit; targeted nosec only, no global skips.
+- Multi-language strategy: adapter-based capabilities, Python first, Java and TypeScript next.
 - Production code must not contain IDE-specific files/config.

@@ -67,6 +67,12 @@ flowchart LR
 ✅ implemented · 🔲 planned — see
 [Architecture overview](docs/architecture/overview.md) for the full diagrams.
 
+## Language support
+
+OEF is designed to validate projects across major languages through language
+adapters. The quality foundation starts with Python (Bandit + pip-audit for
+security); Java and TypeScript adapters are planned next.
+
 ## Requirements
 
 - Python 3.13+
@@ -132,6 +138,10 @@ uv run pytest --cov=oef --cov-report=term-missing
 
 # Lint and format check
 uv run ruff check .
+
+# Security scans (Python)
+uv run bandit -c pyproject.toml -r src
+uv run pip-audit --skip-editable
 
 # Run all checks
 ./scripts/check.sh
