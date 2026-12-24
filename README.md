@@ -1,9 +1,30 @@
 # Open Engineering Factory
 
-Open-source AI-powered software engineering platform.
+**Open-source AI-powered software engineering platform.**
 
-> Currently at **v0.1.0** — a working `oef` CLI with environment diagnostics,
-> laying the foundation for agents, pipelines, providers, and templates.
+OEF helps companies turn engineering work into reliable, repeatable
+workflows — one open CLI for project health checks, quality standards, and
+(planned) AI agents, pipelines, providers, and templates.
+
+> **Status: v0.1.0** — a working `oef` CLI with environment diagnostics
+> (`oef doctor`) and structured logging, laying the foundation for the rest
+> of the platform.
+
+## Why OEF for companies
+
+- **Consistent quality gates** — validate environments and projects the same
+  way across teams.
+- **Faster onboarding** — reusable templates and pipelines encode best
+  practices so engineers start productive sooner.
+- **No AI vendor lock-in** — pluggable providers keep model choices open.
+- **Safer automation** — diagnostics, logging, coverage, and security checks
+  come before agents are allowed to change code.
+- **Open and extensible** — inspect, self-host, and adapt the platform to your
+  own engineering standards.
+
+Today `oef doctor` delivers the first of these benefits; the rest is tracked
+in the [roadmap](docs/roadmap.md). See [Vision & value](docs/vision.md) for
+the short company pitch.
 
 ## Architecture at a glance
 
@@ -79,6 +100,7 @@ uv run ruff check .
 
 See:
 
+- [Vision & value](docs/vision.md)
 - [Architecture overview](docs/architecture/overview.md)
 - [Roadmap](docs/roadmap.md)
 - [Development setup](docs/development/setup.md)

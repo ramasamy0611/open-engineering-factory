@@ -1,0 +1,43 @@
+# Vision & Value
+
+## What OEF is
+
+Open Engineering Factory (`oef`) is an open-source, AI-powered software
+engineering platform. It packages engineering best practices into a single
+CLI so teams can check project health, enforce quality standards, and — on
+the roadmap — orchestrate AI agents, reusable workflows, and model providers
+without leaving their own environment.
+
+## Vision
+
+Make high-quality software engineering repeatable and accessible to every
+team, using open, vendor-neutral tooling that augments engineers while
+preserving their standards.
+
+## Who it is for
+
+- Engineering teams adopting AI coding tools that need guardrails.
+- Platform teams standardizing quality across many repositories.
+- Companies that need transparent, self-hostable automation.
+
+## Benefits for companies
+
+| Benefit | What it means |
+| --- | --- |
+| Consistent quality gates | One diagnostics and validation layer applied the same way across teams and projects. |
+| Faster onboarding | Templates and pipelines encode best practices so new engineers and new repos start productive sooner. |
+| Safer AI adoption | Quality, coverage, and security checks are built first, before agents are trusted to change code. |
+| Vendor flexibility | Provider abstractions keep model choices open instead of locking workflows to one AI vendor. |
+| Lower total cost | Open source, minimal runtime dependencies, and incremental adoption starting from a single CLI command. |
+| Transparency and auditability | Local execution, structured JSON logs, and an open roadmap teams can inspect and extend. |
+
+## Where we are today
+
+`oef` v0.1.0 provides the CLI foundation (`version`, `info`, `doctor`) and
+structured JSON logging. Milestone 2 builds the engineering quality
+foundation — configuration, richer diagnostics, coverage, security scanning,
+and CI — before AI agents and pipelines are introduced.
+
+See the [roadmap](roadmap.md) for the step-by-step sequence and the
+[architecture overview](architecture/overview.md) for how the pieces fit
+together.
