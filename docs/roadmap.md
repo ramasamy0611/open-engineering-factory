@@ -69,7 +69,7 @@ language-agnostic.
 | 1 | CLI foundation | ✅ Complete |
 | 2 | Engineering quality foundation | ✅ Complete |
 | 3 | AI provider abstraction | ✅ Complete (`c5daa5c`) |
-| 4 | Agent framework | Planned |
+| 4 | Agent framework | ✅ Complete (`055754d`) |
 | 5 | RAG and codebase intelligence | Planned |
 | 6 | Multi-agent orchestration | Planned |
 | 7 | Execution infrastructure | Planned |

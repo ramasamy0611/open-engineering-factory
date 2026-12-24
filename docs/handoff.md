@@ -7,7 +7,7 @@
 
 - Repository: `/Users/ramasamymolaiappan/workspace/open-engineering-factory`
 - Branch: `main`
-- Last pushed: `c5daa5c feat: add AI provider abstraction (AIM Milestone 3)`
+- Last pushed: `055754d feat: add agent framework (AIM Milestone 4)`
 - Origin/main is in sync with local main.
 - IDE metadata: `.idea/` ignored via `.gitignore`; `.vscode/` removed.
 
@@ -55,12 +55,20 @@
 - Validation: 106 tests pass, Ruff clean, Bandit clean
 - Committed and pushed to `origin/main`
 
-### AIM Milestone 4 — Agent framework 🔲 NEXT
-- Agent base class/interface
-- Tool system (functions agents can call)
-- Planning (task decomposition)
-- Memory (context retention)
-- Execution loops (retry on failure)
+### AIM Milestone 4 — Agent framework ✅ (`055754d`)
+- `src/oef/agents/base.py` — `Agent` protocol, `AgentResult`, `AgentError`
+- `src/oef/agents/tools.py` — `Tool`, `ToolResult`, `ToolRegistry` (register/get/list/call)
+- `src/oef/agents/memory.py` — `Memory`, `MemoryEntry` (add/get_history/clear/to_messages)
+- `src/oef/agents/planning.py` — `Plan`, `PlanStep`, `TaskPlanner` (add_step/mark_completed/mark_failed)
+- `src/oef/agents/executor.py` — `AgentExecutor`, `ExecutionResult` (retry loops)
+- 33 unit tests, all passing
+- Validation: 139 tests pass, Ruff clean, Bandit clean
+- Committed and pushed to `origin/main`
+
+### AIM Milestone 5 — RAG and codebase intelligence 🔲 NEXT
+- Embeddings, vector databases, retrieval
+- Codebase and documentation retrieval
+- Context augmentation for agents
 
 ## Step 3.2 — completed and pushed (`482f9f7`)
 
@@ -104,4 +112,4 @@
 - Capability layer lives in `src/oef/capabilities.py`: `CapabilityResult` + injectable `CommandRunner`; external tools run via fixed argv (`sys.executable -m`), no shell, 300s timeout, targeted `# nosec`.
 - Provider layer lives in `src/oef/providers/`: `Provider` protocol + `ProviderRegistry`; HTTP calls via `HttpClient`; provider implementations injectable via `http` param for testing.
 - Production code must not contain IDE-specific files/config.
-- Next step: AIM Milestone 4 — Agent framework (tools, planning, memory, execution loops).
+- Next step: AIM Milestone 5 — RAG and codebase intelligence (embeddings, vector databases, retrieval).

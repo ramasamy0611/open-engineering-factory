@@ -205,7 +205,7 @@ flowchart LR
     CLI --> Diag["diagnostics/<br/>✅ environment checks"]
     CLI --> Tpl["templates/<br/>🔲 project & prompt templates"]
     CLI --> Pipe["pipelines/<br/>🔲 workflow orchestration"]
-    CLI --> Agents["agents/<br/>🔲 AI engineering agents"]
+    CLI --> Agents["agents/<br/>✅ AI engineering agents"]
     CLI --> Prov["providers/<br/>✅ model & tool integrations"]
 
     Pipe --> Agents
@@ -216,8 +216,8 @@ flowchart LR
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef planned fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray: 4 3;
     classDef ext fill:#fef3c7,stroke:#d97706,color:#78350f;
-    class Diag,Prov done;
-    class Tpl,Pipe,Agents planned;
+    class Diag,Prov,Agents done;
+    class Tpl,Pipe planned;
     class Models ext;
 ```
 
@@ -234,7 +234,7 @@ Legend: ✅/green = implemented, 🔲/dashed = planned.
 | `src/oef/logging.py` | Structured JSON logging for the `oef` logger hierarchy | Implemented |
 | `.github/workflows/ci.yml` | CI quality gate on GitHub Actions (calls `scripts/check.sh`) | Implemented |
 | `src/oef/languages/` | Language adapters: detection for Python/Java/TypeScript; Python quality capabilities; Java/TypeScript quality planned | Implemented (Python), planned (Java/TypeScript) |
-| `src/oef/agents/` | Agent implementations | Planned |
+| `src/oef/agents/` | Agent implementations (base, tools, memory, planning, executor) | Implemented |
 | `src/oef/pipelines/` | Workflow/pipeline orchestration | Planned |
 | `src/oef/providers/` | Model/provider integrations (OpenAI, Anthropic, Gemini, Ollama) | Implemented |
 | `src/oef/templates/` | Project and prompt templates | Planned |
