@@ -10,7 +10,7 @@
 - Build configuration and dependency locking (`uv`)
 - Architecture, development, and operations documentation
 
-## Milestone 2 — Engineering Quality Foundation 🚧 Next
+## Milestone 2 — Engineering Quality Foundation ✅ Complete
 
 Goal: make OEF capable of reliably validating software projects — both itself
 and external Python (and other) projects — before introducing AI agents.
@@ -22,7 +22,7 @@ and external Python (and other) projects — before introducing AI agents.
 | 2.3 | Better diagnostics and health checks | ✅ Complete |
 | 2.4 | Test coverage reporting | ✅ Complete |
 | 2.5 | Security scanning integration | ✅ Complete |
-| 2.6 | CI pipeline using GitHub Actions | Planned |
+| 2.6 | CI pipeline using GitHub Actions | ✅ Complete |
 
 ### Guiding principle
 

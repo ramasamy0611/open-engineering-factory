@@ -1,5 +1,7 @@
 # Open Engineering Factory
 
+[![CI](https://github.com/ramasamy0611/open-engineering-factory/actions/workflows/ci.yml/badge.svg)](https://github.com/ramasamy0611/open-engineering-factory/actions/workflows/ci.yml)
+
 **Open-source AI-powered software engineering platform.**
 
 ## What is OEF?
@@ -146,6 +148,9 @@ uv run pip-audit --skip-editable
 # Run all checks
 ./scripts/check.sh
 ```
+
+The same checks run automatically in GitHub Actions on pushes to `main` and
+pull requests via `.github/workflows/ci.yml`.
 
 See:
 

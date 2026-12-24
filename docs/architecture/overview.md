@@ -75,6 +75,28 @@ flowchart TD
 security finding, failed test, low coverage, or vulnerable dependency blocks
 the quality gate with a non-zero exit code.
 
+## CI pipeline (GitHub Actions)
+
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. It
+reuses `./scripts/check.sh` so local and CI quality gates stay identical.
+
+```mermaid
+flowchart TD
+    Trigger([Push to main / pull request]) --> WF["GitHub Actions: CI workflow"]
+    WF --> Runner["ubuntu-latest · timeout 15 min · contents: read"]
+    Runner --> Checkout["1. checkout repository (pinned SHA)"]
+    Checkout --> Uv["2. setup-uv (pinned SHA) + cache<br/>Python 3.13"]
+    Uv --> Sync["3. uv sync --locked"]
+    Sync --> Gate["4. ./scripts/check.sh<br/>Ruff → Bandit → tests/coverage → pip-audit"]
+    Gate --> Pass["All pass → green check"]
+    Gate --> Fail["Any failure → red check, blocks merge"]
+
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
+    classDef fail fill:#fee2e2,stroke:#dc2626,color:#7f1d1d;
+    class Trigger,WF,Runner,Checkout,Uv,Sync,Gate,Pass done;
+    class Fail fail;
+```
+
 ## Language adapters (planned)
 
 OEF is intended to validate applications written in any major language. The
@@ -156,6 +178,7 @@ Legend: ✅/green = implemented, 🔲/dashed = planned.
 | `src/oef/config.py` | Typed layered configuration (`oef.toml`, `OEF_*` env, CLI overrides) | Implemented |
 | `src/oef/diagnostics.py` | Environment and configuration health checks used by `oef doctor` | Implemented |
 | `src/oef/logging.py` | Structured JSON logging for the `oef` logger hierarchy | Implemented |
+| `.github/workflows/ci.yml` | CI quality gate on GitHub Actions (calls `scripts/check.sh`) | Implemented |
 | `src/oef/languages/` | Language adapters (Python first, Java/TypeScript planned) | Planned |
 | `src/oef/agents/` | Agent implementations | Planned |
 | `src/oef/pipelines/` | Workflow/pipeline orchestration | Planned |

@@ -40,6 +40,19 @@ as language adapters.
 | pip-audit cannot fetch vulnerability data | Check network/proxy access to PyPI and re-run. Offline, run the other checks individually. |
 | Bandit config error | Run from the repository root and confirm `-c pyproject.toml` is passed. |
 
+## CI pipeline
+
+The `CI` workflow (`.github/workflows/ci.yml`) runs on pushes to `main` and
+pull requests. It installs uv and Python 3.13, runs `uv sync --locked`, then
+runs `./scripts/check.sh`.
+
+| Symptom | Resolution |
+| --- | --- |
+| Quality gate step fails | Reproduce locally with `./scripts/check.sh` and fix the first failing step. |
+| `uv sync --locked` fails | Lockfile is out of date: run `uv lock`, commit `uv.lock`, and push. |
+| Python or uv setup fails | Inspect the `Set up uv` / `Install Python 3.13` step logs and check runner network access. |
+| Need to re-run CI | Push a new commit, use **Re-run jobs** in GitHub Actions, or trigger `workflow_dispatch` manually. |
+
 ## Release/version updates
 
 Update the version in both `pyproject.toml` and `src/oef/__init__.py`.

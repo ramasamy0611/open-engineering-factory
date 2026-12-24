@@ -44,6 +44,10 @@ pip-audit needs network access to fetch vulnerability data. Both scans run in
 specific check with a targeted `# nosec BXXX` comment and explain why — do not
 disable rules globally.
 
+CI runs the same script in GitHub Actions on pushes to `main` and pull requests
+(`.github/workflows/ci.yml`, Python 3.13 on `ubuntu-latest`). Run
+`./scripts/check.sh` locally before pushing to match CI.
+
 Test layout:
 
 - `tests/unit/` — fast unit tests for modules and CLI commands
