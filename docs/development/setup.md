@@ -20,10 +20,11 @@ through `uv run oef`.
 ```bash
 uv run oef doctor
 uv run oef detect .
+uv run oef check .
 ```
 
-All diagnostics should report `PASS`; detection should report Python (python)
-for this repository.
+All diagnostics should report `PASS`, detection should report Python (python)
+for this repository, and quality checks should all pass.
 
 ## Tests, linting, and security
 
@@ -38,6 +39,10 @@ uv run pip-audit --skip-editable
 
 Coverage uses branch coverage for the `oef` package and fails if total coverage
 drops below 90% (configured under `[tool.coverage.*]` in `pyproject.toml`).
+
+`uv run oef check .` runs lint, tests, coverage, Bandit, and pip-audit as
+normalized capabilities with text or `--json` output. `./scripts/check.sh`
+remains the CI quality gate.
 
 Security scanning uses Bandit on Python source under `src/` (configured under
 `[tool.bandit]` in `pyproject.toml`) and pip-audit for installed dependencies.

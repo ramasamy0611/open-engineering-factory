@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from oef.languages.base import DetectedProject, LanguageAdapter, MarkerAdapter
+from oef.languages.python import run_python_quality_checks
 from oef.languages.registry import ADAPTERS, detect_languages
 
 __all__ = [
@@ -11,4 +12,5 @@ __all__ = [
     "LanguageAdapter",
     "MarkerAdapter",
     "detect_languages",
+    "run_python_quality_checks",
 ]

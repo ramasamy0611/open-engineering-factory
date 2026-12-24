@@ -32,7 +32,7 @@ interface, starting with Python, Java, and TypeScript.
 | Step | Capability | Status |
 | --- | --- | --- |
 | 3.1 | Language detection & adapter foundation (Python, Java, TypeScript) | ✅ Complete |
-| 3.2 | Python quality capabilities (lint, tests, coverage, security) | Planned |
+| 3.2 | Python quality capabilities (lint, tests, coverage, security) | ✅ Complete |
 | 3.3 | Java quality capabilities | Planned |
 | 3.4 | TypeScript quality capabilities | Planned |
 | 3.5 | Unified `oef check` across language adapters | Planned |
@@ -50,7 +50,7 @@ implements the same capabilities (diagnostics, lint, tests, coverage, security
 scanning, build) for one ecosystem, so pipelines and AI agents stay
 language-agnostic.
 
-1. **Python** — first implementation (detection + current quality tooling; capability adapter next)
+1. **Python** — first implementation (detection + quality capabilities via `oef check`) ✅
 2. **Java** — detection implemented; quality capabilities planned
 3. **TypeScript** — detection implemented; quality capabilities planned
 4. Additional major ecosystems via the same adapter interface

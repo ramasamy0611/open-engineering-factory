@@ -7,7 +7,7 @@ import typer
 from oef import __version__
 from oef.config import CONFIG_FILENAME, ConfigError, Settings, load_settings
 from oef.diagnostics import run_diagnostics
-from oef.languages import detect_languages
+from oef.languages import detect_languages, run_python_quality_checks
 from oef.logging import configure_logging
 
 app = typer.Typer(
@@ -15,6 +15,12 @@ app = typer.Typer(
     help="Open Engineering Factory - Software Engineering Platform",
     no_args_is_help=True,
 )
+
+_CHECK_LABELS = {
+    "passed": "PASS",
+    "failed": "FAIL",
+    "skipped": "SKIP",
+}
 
 
 def _load_cli_settings(config: Path | None, log_level: str | None) -> Settings:
@@ -103,6 +109,67 @@ def detect(
     for project in detected:
         markers = ", ".join(project.markers)
         typer.echo(f"- {project.language} ({project.adapter}): {markers}")
+
+
+@app.command()
+def check(
+    path: Annotated[
+        Path | None,
+        typer.Argument(
+            help="Project directory to check (defaults to current directory)."
+        ),
+    ] = None,
+    json_output: Annotated[
+        bool,
+        typer.Option("--json", help="Emit check results as JSON."),
+    ] = False,
+) -> None:
+    """Run Python project quality checks."""
+    root = (path or Path.cwd()).resolve()
+    try:
+        detected = detect_languages(root)
+    except NotADirectoryError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(code=2) from exc
+
+    python_project = next(
+        (project for project in detected if project.adapter == "python"),
+        None,
+    )
+    if python_project is None:
+        typer.echo(f"No Python project detected in {root}", err=True)
+        raise typer.Exit(code=2)
+
+    results = run_python_quality_checks(python_project.root)
+
+    if json_output:
+        payload = [
+            {
+                "name": result.name,
+                "status": result.status,
+                "detail": result.detail,
+                "command": list(result.command),
+            }
+            for result in results
+        ]
+        typer.echo(json.dumps(payload, indent=2))
+    else:
+        typer.echo(
+            f"Quality checks for {python_project.root} "
+            f"({python_project.language}):"
+        )
+        for result in results:
+            label = _CHECK_LABELS[result.status]
+            typer.echo(f"[{label}] {result.name}: {result.detail}")
+        passed = sum(1 for result in results if result.status == "passed")
+        failed = sum(1 for result in results if result.status == "failed")
+        skipped = sum(1 for result in results if result.status == "skipped")
+        typer.echo(
+            f"Summary: {passed} passed, {failed} failed, {skipped} skipped"
+        )
+
+    if any(result.status == "failed" for result in results):
+        raise typer.Exit(code=1)
 
 
 @app.command()

@@ -17,8 +17,9 @@ to every team, using open, vendor-neutral tooling that augments engineers
 while preserving their standards.
 
 > **Status: v0.1.0** — engineering quality foundation complete (configuration,
-> structured logging, diagnostics, coverage, security scanning, CI) plus
-> multi-language project detection (`oef detect`).
+> structured logging, diagnostics, coverage, security scanning, CI),
+> multi-language project detection (`oef detect`), and Python quality checks
+> (`oef check`).
 
 ## Who it is for
 
@@ -37,8 +38,8 @@ while preserving their standards.
 | Lower total cost | Open source, minimal runtime dependencies, and incremental adoption starting from one CLI command. |
 | Transparency and auditability | Local execution, structured JSON logs, and an open roadmap teams can inspect and extend. |
 
-Today `oef doctor` and `oef detect` deliver the first of these benefits; the
-rest is tracked in the [roadmap](docs/roadmap.md). See
+Today `oef doctor`, `oef detect`, and `oef check` deliver the first of these
+benefits; the rest is tracked in the [roadmap](docs/roadmap.md). See
 [Vision & value](docs/vision.md) for the longer version.
 
 ## Architecture at a glance
@@ -49,6 +50,7 @@ flowchart LR
 
     CLI --> Diag["diagnostics ✅"]
     CLI --> Lang["language detection ✅"]
+    CLI --> Qual["Python quality checks ✅"]
     CLI --> Tpl["templates 🔲"]
     CLI --> Pipe["pipelines 🔲"]
     CLI --> Agents["agents 🔲"]
@@ -62,7 +64,7 @@ flowchart LR
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef planned fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray: 4 3;
     classDef ext fill:#fef3c7,stroke:#d97706,color:#78350f;
-    class Diag,Lang done;
+    class Diag,Lang,Qual done;
     class Tpl,Pipe,Agents,Prov planned;
     class Models ext;
 ```
@@ -74,8 +76,9 @@ flowchart LR
 
 OEF is designed to validate projects across major languages through language
 adapters. Project detection (`oef detect`) supports Python, Java, and
-TypeScript today. Python quality capabilities are implemented first; Java and
-TypeScript quality capability adapters are planned next.
+TypeScript today. Python quality checks (`oef check` — lint, tests, coverage,
+security) are implemented; Java and TypeScript quality capability adapters are
+planned next.
 
 ## Requirements
 
@@ -102,6 +105,8 @@ uv run oef doctor
 uv run oef config
 uv run oef detect .
 uv run oef detect . --json
+uv run oef check .
+uv run oef check . --json
 ```
 
 `oef doctor` runs environment diagnostics and reports PASS/WARN for:
@@ -123,6 +128,24 @@ code:
 - TypeScript: `tsconfig.json` or a `package.json` declaring the `typescript` dependency
 
 Use `--json` for structured output suitable for pipelines and AI agents.
+
+### Python quality checks
+
+`oef check [PATH]` runs the Python quality capabilities for the project:
+
+- **lint** — Ruff (`ruff check .`)
+- **tests** — pytest (`pytest -q`)
+- **coverage** — pytest + pytest-cov using `[tool.coverage.run] source` from `pyproject.toml`
+- **bandit** — Bandit over `src/`, using `pyproject.toml` config when present
+- **pip-audit** — audits the environment (`pyproject.toml`) or `requirements.txt`
+
+Checks whose tool or configuration is missing report `[SKIP]` with a clear
+reason. The command exits `1` if any check fails, `2` if the path is missing or
+no Python project is detected, and `0` otherwise. Use `--json` for structured
+results.
+
+`oef check` currently supports Python projects; unified checking across Java
+and TypeScript adapters is planned in Milestone 3.
 
 ## Configuration
 

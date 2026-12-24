@@ -34,6 +34,34 @@ execute project code. `--json` emits structured results.
 | Multiple languages reported | Expected for polyglot repositories; each matching adapter lists its marker files. |
 | Exit code 2 with "Project directory not found" | Pass an existing directory path. |
 
+## Python quality checks
+
+Run the Python quality capabilities for a project:
+
+```bash
+uv run oef check .
+uv run oef check . --json
+```
+
+`oef check` runs lint (Ruff), tests (pytest), coverage (pytest-cov using
+`[tool.coverage.run] source`), bandit (Bandit on `src/`), and pip-audit
+(`pyproject.toml` environment or `requirements.txt`). Missing tools or
+configuration are reported as `[SKIP]`. Exit code is `1` for any failed check
+and `2` for a missing directory or non-Python project.
+
+| Symptom | Resolution |
+| --- | --- |
+| `[FAIL] lint` | Fix Ruff findings; run `uv run ruff check .`. |
+| `[FAIL] tests` | Fix failing tests; run `uv run pytest -q`. |
+| `[FAIL] coverage` | Add tests or adjust coverage scope; the gate uses `[tool.coverage.report] fail_under`. |
+| `[FAIL] bandit` | Fix or justify the finding; targeted `# nosec BXXX` only. |
+| `[FAIL] pip-audit` | Upgrade the affected package (`uv lock --upgrade-package <name>`), then `uv sync`. |
+| `[SKIP] coverage` | Add `[tool.coverage.run] source = ["package"]` to `pyproject.toml`. |
+| `[SKIP] bandit` | Add a `src/` directory or run from the project root that contains it. |
+| `[SKIP] pip-audit` | Provide `pyproject.toml` or `requirements.txt`. |
+| `[SKIP] ... is not installed` | Run `uv sync` (tools are dev dependencies). |
+| Exit code 2 with "No Python project detected" | Point `oef check` at a Python project root containing a marker such as `pyproject.toml`. |
+
 ## Security scans
 
 `./scripts/check.sh` runs two Python security scans:
@@ -42,8 +70,9 @@ execute project code. `--json` emits structured results.
 - **pip-audit** (`uv run pip-audit --skip-editable`) — known vulnerabilities in
   installed dependencies
 
-Security scanning currently covers Python (Bandit + pip-audit); Java and
-TypeScript security tools will be added with their adapter capabilities.
+`oef check` also runs Bandit and pip-audit as capabilities. Security scanning
+currently covers Python (Bandit + pip-audit); Java and TypeScript security tools
+will be added with their adapter capabilities.
 
 | Symptom | Resolution |
 | --- | --- |

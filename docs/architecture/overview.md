@@ -7,8 +7,9 @@ software engineering workflows.
 
 `oef` is a thin Typer CLI on top of small, testable modules. Implemented
 modules cover layered configuration, structured JSON logging,
-environment/configuration diagnostics, and multi-language project detection
-(`oef config`, `oef doctor`, `oef detect`).
+environment/configuration diagnostics, multi-language project detection, and
+Python quality capabilities (`oef config`, `oef doctor`, `oef detect`,
+`oef check`).
 
 ```mermaid
 flowchart TD
@@ -19,10 +20,12 @@ flowchart TD
     CLI --> Doctor["oef doctor"]
     CLI --> Config["oef config"]
     CLI --> Detect["oef detect"]
+    CLI --> Check["oef check"]
 
     Config --> Settings["config.py<br/>oef.toml · OEF_* env · CLI flags"]
     Doctor --> Diag["diagnostics.py<br/>environment checks"]
     Detect --> Languages["languages/<br/>adapter registry · Python · Java · TypeScript"]
+    Check --> Caps["capabilities.py + languages/python.py<br/>Ruff · pytest · coverage · Bandit · pip-audit"]
     Diag --> Checks{"Checks"}
     Checks --> Py["Python 3.13+"]
     Checks --> Venv["Virtual environment"]
@@ -33,7 +36,7 @@ flowchart TD
 
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef core fill:#dbeafe,stroke:#2563eb,color:#1e3a8a;
-    class CLI,Version,Info,Doctor,Config,Detect,Settings,Languages,Diag,Checks,Py,Venv,Pkg,Cfg,Uv,Git done;
+    class CLI,Version,Info,Doctor,Config,Detect,Check,Settings,Languages,Caps,Diag,Checks,Py,Venv,Pkg,Cfg,Uv,Git done;
 ```
 
 ## Developer flow: `oef doctor`
@@ -78,6 +81,32 @@ flowchart TD
     classDef err fill:#fee2e2,stroke:#dc2626,color:#7f1d1d;
     class Dev,CLI,Root,Registry,Adapters,Match,Result,Skip,Output done;
     class Error err;
+```
+
+## Developer flow: `oef check`
+
+What happens step by step from a developer running `uv run oef check [PATH]`:
+
+```mermaid
+flowchart TD
+    Dev([Developer]) -->|"oef check [PATH] [--json]"| CLI["Typer CLI: check()"]
+    CLI --> Root["1. Resolve target directory"]
+    Root --> Detect["2. detect_languages(root)<br/>look for Python project"]
+    Detect -->|not a directory| Err["Error to stderr + exit 2"]
+    Detect -->|no Python project| Err
+    Detect -->|Python found| Runner["3. run_python_quality_checks(root)"]
+    Runner --> Caps["4. capabilities.py: run_command()<br/>fixed argv · no shell · 300s timeout"]
+    Caps --> Tools["ruff · pytest · pytest --cov · bandit · pip_audit"]
+    Tools --> Results["5. CapabilityResult per check<br/>passed · failed · skipped"]
+    Results --> Output["6. [PASS]/[FAIL]/[SKIP] text or --json"]
+    Output --> Exit{"Any failed?"}
+    Exit -->|yes| Fail["exit 1"]
+    Exit -->|no| Pass["exit 0"]
+
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
+    classDef err fill:#fee2e2,stroke:#dc2626,color:#7f1d1d;
+    class Dev,CLI,Root,Detect,Runner,Caps,Tools,Results,Output,Exit,Pass done;
+    class Err,Fail err;
 ```
 
 ## Developer flow: local quality gate
@@ -126,39 +155,42 @@ flowchart TD
 ## Language adapters
 
 OEF validates applications written in any major language through language
-adapters. The adapter contract, registry, and project detection are implemented
-for Python, Java, and TypeScript (`oef detect`). Capability execution — lint,
-tests, coverage, security, build — is the next layer, starting with Python.
+adapters. The shared capability contract and safe command runner live in
+`src/oef/capabilities.py`. Project detection is implemented for Python, Java,
+and TypeScript (`oef detect`), and Python quality capabilities are implemented
+(`oef check`). Java and TypeScript quality capability adapters are planned
+next, followed by unified `oef check` across adapters.
 
 ```mermaid
 flowchart TD
-    Dev([Developer]) -->|"oef detect"| Detect["Project detection (implemented)<br/>pyproject.toml · pom.xml/build.gradle · tsconfig.json/package.json"]
-    Detect --> Py["Python adapter (first)<br/>✅ detection · next: Ruff · pytest + coverage · Bandit · pip-audit"]
+    Dev([Developer]) -->|"oef detect · oef check"| Detect["Project detection (implemented)<br/>pyproject.toml · pom.xml/build.gradle · tsconfig.json/package.json"]
+    Detect --> Py["Python adapter (implemented)<br/>✅ detection · ✅ Ruff · pytest + coverage · Bandit · pip-audit"]
     Detect --> Java["Java adapter<br/>✅ detection · next: Checkstyle/PMD · JUnit + JaCoCo · SpotBugs · dependency audit"]
     Detect --> TS["TypeScript adapter<br/>✅ detection · next: ESLint · Vitest/Jest + coverage · npm/pnpm audit"]
-    Py -.-> Cap["Common capability interface (planned)<br/>diagnostics · lint · tests · coverage · security · build"]
+    Py --> Cap["Common capability interface (implemented)<br/>CapabilityResult · CommandRunner · safe run_command"]
     Java -.-> Cap
     TS -.-> Cap
     Cap --> Pipelines["Pipelines / AI agents (planned)"]
 
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef planned fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray: 4 3;
-    class Dev,Detect,Py,Java,TS done;
-    class Cap,Pipelines planned;
+    class Dev,Detect,Py,Java,TS,Cap done;
+    class Pipelines planned;
 ```
 
-| Capability | Python | Java (capabilities planned) | TypeScript (capabilities planned) |
+| Capability | Python (implemented) | Java (quality planned) | TypeScript (quality planned) |
 | --- | --- | --- | --- |
 | Project detection | `pyproject.toml`, `requirements*.txt`, `setup.py`, `setup.cfg`, `Pipfile` | `pom.xml`, `build.gradle(.kts)`, `settings.gradle(.kts)` | `tsconfig.json` or `package.json` (`typescript` dependency) |
 | Environment diagnostics | `oef doctor` (current Python checks) | JDK, Maven/Gradle checks | Node, package manager checks |
-| Lint | Ruff | Checkstyle/PMD | ESLint |
-| Tests + coverage | pytest + pytest-cov (90% branch gate) | JUnit + JaCoCo | Vitest/Jest + coverage |
-| Security scan | Bandit + pip-audit (implemented) | SpotBugs/PMD + OWASP Dependency-Check or Trivy | ESLint security rules + npm/pnpm audit |
+| Lint | Ruff via `oef check` | Checkstyle/PMD | ESLint |
+| Tests + coverage | pytest + pytest-cov via `oef check` (90% branch gate) | JUnit + JaCoCo | Vitest/Jest + coverage |
+| Security scan | Bandit + pip-audit via `oef check` | SpotBugs/PMD + OWASP Dependency-Check or Trivy | ESLint security rules + npm/pnpm audit |
 | Build | hatchling + uv | Maven/Gradle | `tsc` / bundler |
 
-Adapters should invoke external tools only when available and report a clear
-diagnostic when a language toolchain is missing, instead of crashing the whole
-run.
+Adapters invoke external tools only when available and report a clear
+diagnostic when a toolchain or configuration is missing (`[SKIP]`), instead of
+crashing the whole run. Commands run via fixed argv lists without a shell and
+with timeouts.
 
 ## Where it's headed (planned)
 
@@ -195,12 +227,13 @@ Legend: ✅/green = implemented, 🔲/dashed = planned.
 
 | Path | Responsibility | Status |
 | --- | --- | --- |
-| `src/oef/cli/main.py` | Typer CLI entry point (`version`, `info`, `doctor`, `config`) | Implemented |
+| `src/oef/cli/main.py` | Typer CLI entry point (`version`, `info`, `doctor`, `config`, `detect`, `check`) | Implemented |
+| `src/oef/capabilities.py` | Shared quality result model and safe command runner (`CapabilityResult`, `CommandRunner`, `run_command`) | Implemented |
 | `src/oef/config.py` | Typed layered configuration (`oef.toml`, `OEF_*` env, CLI overrides) | Implemented |
 | `src/oef/diagnostics.py` | Environment and configuration health checks used by `oef doctor` | Implemented |
 | `src/oef/logging.py` | Structured JSON logging for the `oef` logger hierarchy | Implemented |
 | `.github/workflows/ci.yml` | CI quality gate on GitHub Actions (calls `scripts/check.sh`) | Implemented |
-| `src/oef/languages/` | Language adapters (Python first, Java/TypeScript planned) | Planned |
+| `src/oef/languages/` | Language adapters: detection for Python/Java/TypeScript; Python quality capabilities; Java/TypeScript quality planned | Implemented (Python), planned (Java/TypeScript) |
 | `src/oef/agents/` | Agent implementations | Planned |
 | `src/oef/pipelines/` | Workflow/pipeline orchestration | Planned |
 | `src/oef/providers/` | Model/provider integrations | Planned |
