@@ -65,3 +65,10 @@ def _run(
 
 
 JAVA_ADAPTER = JavaAdapter()
+
+
+JAVA_ADAPTER = JavaAdapter()
+
+
+def run_java_quality_checks(project_dir, *, runner=run_command):
+    return JAVA_ADAPTER.run_quality_checks(project_dir, runner=runner)

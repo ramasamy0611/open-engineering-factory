@@ -73,3 +73,11 @@ def _run(name, command, project_dir, runner):
 
 
 TYPESCRIPT_ADAPTER = TypeScriptAdapter()
+
+
+def run_typescript_quality_checks(project_dir, *, runner=None):
+    from oef.capabilities import run_command
+
+    if runner is None:
+        runner = run_command
+    return TYPESCRIPT_ADAPTER.run_quality_checks(project_dir, runner=runner)
