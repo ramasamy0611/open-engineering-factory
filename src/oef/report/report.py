@@ -79,6 +79,7 @@ class CodeQualityAgent:
     def run(self, path: Path) -> AspectResult:
         findings: list[str] = []
         score = 100
+        details: dict[str, Any] = {}
         ruff = run_command(["ruff", "check", str(path)], cwd=path)
         if ruff.returncode != 0:
             findings.append("Ruff lint issues found")
@@ -91,12 +92,16 @@ class CodeQualityAgent:
             score -= 40
         else:
             findings.append("pytest: pass")
+        details["commands"] = [
+            {"name": "ruff", "returncode": ruff.returncode, "stdout": ruff.stdout, "stderr": ruff.stderr},
+            {"name": "pytest", "returncode": pytest_res.returncode, "stdout": pytest_res.stdout, "stderr": pytest_res.stderr},
+        ]
         # pyproject presence
         if not (path / "pyproject.toml").exists() and not (path / "package.json").exists() and not (path / "pom.xml").exists():
             findings.append("No project manifest found")
             score -= 20
         status = "pass" if score >= 70 else ("warn" if score >= 40 else "fail")
-        return AspectResult(name=self.name, status=status, score=max(0, score), findings=findings)
+        return AspectResult(name=self.name, status=status, score=max(0, score), findings=findings, details=details)
 
 
 class SecurityAgent:
@@ -105,6 +110,7 @@ class SecurityAgent:
     def run(self, path: Path) -> AspectResult:
         findings: list[str] = []
         score = 100
+        details: dict[str, Any] = {}
         bandit = run_command(["bandit", "-r", str(path / "src")], cwd=path) if (path / "src").exists() else None
         if bandit is not None and bandit.returncode != 0:
             findings.append("Bandit security findings")
@@ -117,8 +123,13 @@ class SecurityAgent:
             score -= 25
         else:
             findings.append("pip-audit: clean")
+        cmds = []
+        if bandit is not None:
+            cmds.append({"name": "bandit", "returncode": bandit.returncode, "stdout": bandit.stdout, "stderr": bandit.stderr})
+        cmds.append({"name": "pip-audit", "returncode": audit.returncode, "stdout": audit.stdout, "stderr": audit.stderr})
+        details["commands"] = cmds
         status = "pass" if score >= 70 else ("warn" if score >= 40 else "fail")
-        return AspectResult(name=self.name, status=status, score=max(0, score), findings=findings)
+        return AspectResult(name=self.name, status=status, score=max(0, score), findings=findings, details=details)
 
 
 class TestsAgent:

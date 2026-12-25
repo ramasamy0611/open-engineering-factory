@@ -209,6 +209,7 @@ def doctor():
 def report(
     path: Annotated[Path, typer.Argument(help="Project path to report on.")] = Path("."),
     json_output: Annotated[bool, typer.Option("--json", help="Emit JSON instead of Markdown.")] = False,
+    detailed: Annotated[bool, typer.Option("--detailed", help="Include raw command output.")] = False,
 ) -> None:
     """Generate an SDLC report for a project."""
     runner = ReportRunner()
@@ -221,6 +222,14 @@ def report(
         typer.echo(runner.to_json(rep))
     else:
         typer.echo(rep.to_markdown())
+        if detailed:
+            for a in rep.aspects:
+                for cmd in a.details.get("commands", []):
+                    typer.echo(f"\n### {a.name} / {cmd['name']} (exit {cmd['returncode']})")
+                    if cmd.get("stdout"):
+                        typer.echo(cmd["stdout"])
+                    if cmd.get("stderr"):
+                        typer.echo(cmd["stderr"])
     if rep.overall_status == "fail":
         raise typer.Exit(code=1)
 
