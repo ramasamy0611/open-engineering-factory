@@ -82,9 +82,15 @@ class CodeQualityAgent:
         ruff = run_command(["ruff", "check", str(path)], cwd=path)
         if ruff.returncode != 0:
             findings.append("Ruff lint issues found")
-            score -= 40
+            score -= 20
         else:
             findings.append("Ruff: clean")
+        pytest_res = run_command(["pytest", "-q"], cwd=path)
+        if pytest_res.returncode != 0:
+            findings.append("pytest failures")
+            score -= 40
+        else:
+            findings.append("pytest: pass")
         # pyproject presence
         if not (path / "pyproject.toml").exists() and not (path / "package.json").exists() and not (path / "pom.xml").exists():
             findings.append("No project manifest found")
@@ -102,9 +108,15 @@ class SecurityAgent:
         bandit = run_command(["bandit", "-r", str(path / "src")], cwd=path) if (path / "src").exists() else None
         if bandit is not None and bandit.returncode != 0:
             findings.append("Bandit security findings")
-            score -= 40
+            score -= 25
         else:
             findings.append("Bandit: clean or not applicable")
+        audit = run_command(["pip-audit", "--skip-editable"], cwd=path)
+        if audit.returncode != 0:
+            findings.append("pip-audit vulnerabilities found")
+            score -= 25
+        else:
+            findings.append("pip-audit: clean")
         status = "pass" if score >= 70 else ("warn" if score >= 40 else "fail")
         return AspectResult(name=self.name, status=status, score=max(0, score), findings=findings)
 
