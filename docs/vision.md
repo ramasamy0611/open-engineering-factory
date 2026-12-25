@@ -46,6 +46,8 @@ retrieval pipeline. AIM Milestone 6 adds multi-agent orchestration:
 workflows, shared state, coordination, and execution loops with retry.
 AIM Milestone 7 adds execution infrastructure: local and Docker sandboxes
 for isolated command execution with timeout and resource management.
+AIM Milestone 8 adds production readiness: observability (metrics, tracing),
+Docker container image, and CD pipeline for AWS deployment.
 Milestone 3 (repo) adds multi-language project support through adapters:
 `oef detect` recognizes Python, Java, and TypeScript projects, and `oef check`
 runs Python quality capabilities, with Java and TypeScript quality adapters

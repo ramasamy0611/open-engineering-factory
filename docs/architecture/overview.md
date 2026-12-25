@@ -210,6 +210,7 @@ flowchart LR
     CLI --> RAG["rag/<br/>✅ codebase intelligence"]
     CLI --> Orch["orchestration/<br/>✅ multi-agent workflows"]
     CLI --> Exec["execution/<br/>✅ sandboxing & Docker"]
+    CLI --> Obs["observability/<br/>✅ metrics & tracing"]
 
     Pipe --> Agents
     Agents --> Tpl
@@ -217,12 +218,13 @@ flowchart LR
     Agents --> RAG
     Agents --> Orch
     Agents --> Exec
+    Agents --> Obs
     Prov --> Models[("LLM / model providers")]
 
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef planned fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray: 4 3;
     classDef ext fill:#fef3c7,stroke:#d97706,color:#78350f;
-    class Diag,Prov,Agents,RAG,Orch,Exec done;
+    class Diag,Prov,Agents,RAG,Orch,Exec,Obs done;
     class Tpl,Pipe planned;
     class Models ext;
 ```
@@ -246,6 +248,7 @@ Legend: ✅/green = implemented, 🔲/dashed = planned.
 | `src/oef/rag/` | RAG and codebase intelligence (chunking, embeddings, vector store, retrieval) | Implemented |
 | `src/oef/orchestration/` | Multi-agent orchestration (workflows, state, coordination, evaluation) | Implemented |
 | `src/oef/execution/` | Execution infrastructure (sandboxing, Docker, workflow management) | Implemented |
+| `src/oef/observability/` | Observability (metrics, tracing, production monitoring) | Implemented |
 | `src/oef/templates/` | Project and prompt templates | Planned |
 
 ## Design principles

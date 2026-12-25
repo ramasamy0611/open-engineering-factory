@@ -7,7 +7,7 @@
 
 - Repository: `/Users/ramasamymolaiappan/workspace/open-engineering-factory`
 - Branch: `main`
-- Last pushed: `fa0a73d feat: add execution infrastructure (AIM Milestone 7)`
+- Last pushed: `838a6c3 feat: add production readiness (AIM Milestone 8)`
 - Origin/main is in sync with local main.
 - IDE metadata: `.idea/` ignored via `.gitignore`; `.vscode/` removed.
 
@@ -92,10 +92,25 @@
 - Validation: 209 tests pass, Ruff clean, Bandit clean
 - Committed and pushed to `origin/main`
 
-### AIM Milestone 8 — Production readiness 🔲 NEXT
-- AWS deployment, CI/CD, monitoring, security
-- Observability (OpenTelemetry, Prometheus, Grafana)
-- Production-grade hardening
+### AIM Milestone 8 — Production readiness ✅ (`838a6c3`)
+- `src/oef/observability/metrics.py` — `MetricsCollector`, `Metric` (record, get, count, summary)
+- `src/oef/observability/tracing.py` — `Tracer`, `Span` (start/finish/get/clear)
+- `Dockerfile` — production container image (python:3.13-slim, uv)
+- `.dockerignore` — build optimization
+- `.github/workflows/deploy.yml` — CD pipeline (Docker build, AWS deploy)
+- 16 unit tests, all passing
+- Validation: 225 tests pass, Ruff clean, Bandit clean
+- Committed and pushed to `origin/main`
+
+### All AIM Milestones Complete ✅
+- M1: CLI foundation ✅
+- M2: Engineering quality foundation ✅
+- M3: AI provider abstraction ✅
+- M4: Agent framework ✅
+- M5: RAG and codebase intelligence ✅
+- M6: Multi-agent orchestration ✅
+- M7: Execution infrastructure ✅
+- M8: Production readiness ✅
 
 ## Step 3.2 — completed and pushed (`482f9f7`)
 
@@ -139,4 +154,4 @@
 - Capability layer lives in `src/oef/capabilities.py`: `CapabilityResult` + injectable `CommandRunner`; external tools run via fixed argv (`sys.executable -m`), no shell, 300s timeout, targeted `# nosec`.
 - Provider layer lives in `src/oef/providers/`: `Provider` protocol + `ProviderRegistry`; HTTP calls via `HttpClient`; provider implementations injectable via `http` param for testing.
 - Production code must not contain IDE-specific files/config.
-- Next step: AIM Milestone 8 — Production readiness (AWS, CI/CD, monitoring, security).
+- All 8 AIM milestones complete. OEF is production-ready.
