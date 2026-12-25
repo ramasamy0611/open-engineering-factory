@@ -8,9 +8,15 @@ version = "0.1.0"
 description = "Open-source AI-powered software engineering platform"
 requires-python = ">=3.13"
 dependencies = [
+    "bandit>=1.9.4",
+    "mypy>=1.13.0",
+    "pip-audit>=2.10.1",
     "pydantic>=2.14.4",
-    "typer>=0.29.5",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "requests>=2.32.3",
+    "ruff>=0.17.8",
+    "typer>=0.29.5",
 ]
 
 [project.scripts]
