@@ -43,6 +43,8 @@ def test_workflow_should_run_with_condition_true():
 
 def test_workflow_should_run_with_condition_false():
     workflow = Workflow(name="pipeline")
-    step = workflow.add_step("deploy", "deployer", "deploy {task}", condition=lambda s: False)
+    step = workflow.add_step(
+        "deploy", "deployer", "deploy {task}", condition=lambda s: False
+    )
     state = WorkflowState(task="fix")
     assert workflow.should_run(step, state) is False

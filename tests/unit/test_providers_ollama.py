@@ -9,7 +9,9 @@ class FakeHttp:
         self.responses = responses or {}
         self.calls = []
 
-    def request(self, method, url, *, headers=None, json=None, params=None, timeout=None):
+    def request(
+        self, method, url, *, headers=None, json=None, params=None, timeout=None
+    ):
         self.calls.append((method, url, headers, json, params, timeout))
         return self.responses.get(url, (200, {}))
 
@@ -54,15 +56,15 @@ def test_ollama_complete_custom_base_url():
             )
         }
     )
-    provider = OllamaProvider(model="llama3.2", base_url="http://custom:11435", http=http)
+    provider = OllamaProvider(
+        model="llama3.2", base_url="http://custom:11435", http=http
+    )
     provider.complete([Message(role="user", content="hi")])
     assert http.calls[0][1] == "http://custom:11435/api/chat"
 
 
 def test_ollama_complete_error_raises():
-    http = FakeHttp(
-        {"http://localhost:11434/api/chat": (500, {"error": "server"})}
-    )
+    http = FakeHttp({"http://localhost:11434/api/chat": (500, {"error": "server"})})
     provider = OllamaProvider(model="llama3.2", http=http)
     try:
         provider.complete([Message(role="user", content="hi")])

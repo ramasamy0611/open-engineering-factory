@@ -123,7 +123,9 @@ def test_pipeline_runner_step_failure():
 
 
 def test_pipeline_result_creation():
-    result = PipelineResult(success=True, outputs={"a": 1}, steps_completed=1, steps_total=1)
+    result = PipelineResult(
+        success=True, outputs={"a": 1}, steps_completed=1, steps_total=1
+    )
     assert result.success is True
     assert result.outputs == {"a": 1}
     assert result.errors == []

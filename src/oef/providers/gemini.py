@@ -83,9 +83,6 @@ class GeminiProvider(Provider):
         if status >= 400:
             raise ProviderError(f"Gemini API error ({status}): {body}")
         try:
-            return [
-                item["name"].split("/")[-1]
-                for item in body.get("models", [])
-            ]
+            return [item["name"].split("/")[-1] for item in body.get("models", [])]
         except (TypeError, KeyError) as exc:
             raise ProviderError(f"Unexpected Gemini models response: {body}") from exc

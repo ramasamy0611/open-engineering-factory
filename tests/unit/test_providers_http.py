@@ -14,13 +14,13 @@ def test_http_client_request_monkeypatched(monkeypatch):
         def json(self):
             return self._body
 
-    def fake_request(self, method, url, *, headers=None, json=None, params=None, timeout=None):
+    def fake_request(
+        self, method, url, *, headers=None, json=None, params=None, timeout=None
+    ):
         calls.append((method, url, headers, json, params, timeout))
         return FakeResponse(200, {"ok": True})
 
-    monkeypatch.setattr(
-        "oef.providers.http.requests.Session.request", fake_request
-    )
+    monkeypatch.setattr("oef.providers.http.requests.Session.request", fake_request)
 
     client = HttpClient(timeout=30.0)
     status, body = client.request(
@@ -50,12 +50,12 @@ def test_http_client_non_json_body(monkeypatch):
         def json(self):
             raise ValueError("not json")
 
-    def fake_request(self, method, url, *, headers=None, json=None, params=None, timeout=None):
+    def fake_request(
+        self, method, url, *, headers=None, json=None, params=None, timeout=None
+    ):
         return FakeResponse(200, {})
 
-    monkeypatch.setattr(
-        "oef.providers.http.requests.Session.request", fake_request
-    )
+    monkeypatch.setattr("oef.providers.http.requests.Session.request", fake_request)
 
     client = HttpClient()
     status, body = client.request("GET", "https://example.com")

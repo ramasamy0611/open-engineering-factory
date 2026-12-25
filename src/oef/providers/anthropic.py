@@ -94,4 +94,6 @@ class AnthropicProvider(Provider):
         try:
             return [item["id"] for item in body.get("data", [])]
         except (TypeError, KeyError) as exc:
-            raise ProviderError(f"Unexpected Anthropic models response: {body}") from exc
+            raise ProviderError(
+                f"Unexpected Anthropic models response: {body}"
+            ) from exc

@@ -26,6 +26,7 @@ def test_report_missing_dir(tmp_path: Path) -> None:
 
 def test_report_json(tmp_path: Path) -> None:
     import json
+
     (tmp_path / "README.md").write_text("# hi")
     runner = ReportRunner()
     rep = runner.run(tmp_path)
@@ -38,4 +39,7 @@ def test_report_ai_summary_fallback(tmp_path: Path) -> None:
     (tmp_path / "README.md").write_text("# hi")
     runner = ReportRunner()
     rep = runner.run(tmp_path)
-    assert "unavailable" in rep.ai_summary().lower() or "failed" in rep.ai_summary().lower()
+    assert (
+        "unavailable" in rep.ai_summary().lower()
+        or "failed" in rep.ai_summary().lower()
+    )

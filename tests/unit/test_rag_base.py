@@ -16,7 +16,9 @@ def test_document_default_metadata():
 
 
 def test_chunk_creation():
-    chunk = Chunk(text="hello", document_source="file.py", index=0, metadata={"lang": "python"})
+    chunk = Chunk(
+        text="hello", document_source="file.py", index=0, metadata={"lang": "python"}
+    )
     assert chunk.text == "hello"
     assert chunk.document_source == "file.py"
     assert chunk.index == 0

@@ -81,8 +81,7 @@ def test_detect_languages_finds_python_java_and_typescript(tmp_path):
     detected = detect_languages(tmp_path)
 
     assert [
-        (project.adapter, project.language, project.markers)
-        for project in detected
+        (project.adapter, project.language, project.markers) for project in detected
     ] == [
         ("python", "Python", ("pyproject.toml",)),
         ("java", "Java", ("pom.xml",)),

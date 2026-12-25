@@ -73,5 +73,7 @@ class MetricsCollector:
             entry["min"] = min(entry["min"], metric.value)
             entry["max"] = max(entry["max"], metric.value)
         for entry in summary.values():
-            entry["avg"] = entry["total"] / entry["count"] if entry["count"] > 0 else 0.0
+            entry["avg"] = (
+                entry["total"] / entry["count"] if entry["count"] > 0 else 0.0
+            )
         return summary

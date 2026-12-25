@@ -15,7 +15,9 @@ def test_span_creation():
 
 
 def test_span_with_attributes():
-    span = Span(name="request", trace_id="t1", span_id="s1", attributes={"method": "GET"})
+    span = Span(
+        name="request", trace_id="t1", span_id="s1", attributes={"method": "GET"}
+    )
     assert span.attributes == {"method": "GET"}
 
 
@@ -36,7 +38,9 @@ def test_tracer_start_span_with_trace_id():
 def test_tracer_start_span_with_parent():
     tracer = Tracer()
     parent = tracer.start_span("parent")
-    child = tracer.start_span("child", parent_span_id=parent.span_id, trace_id=parent.trace_id)
+    child = tracer.start_span(
+        "child", parent_span_id=parent.span_id, trace_id=parent.trace_id
+    )
     assert child.parent_span_id == parent.span_id
     assert child.trace_id == parent.trace_id
 
@@ -44,7 +48,9 @@ def test_tracer_start_span_with_parent():
 def test_tracer_finish_span():
     tracer = Tracer()
     span = tracer.start_span("request")
-    finished = tracer.finish_span(span, duration_ms=150.0, status="ok", attributes={"code": "200"})
+    finished = tracer.finish_span(
+        span, duration_ms=150.0, status="ok", attributes={"code": "200"}
+    )
     assert finished.duration_ms == 150.0
     assert finished.status == "ok"
     assert finished.attributes == {"code": "200"}

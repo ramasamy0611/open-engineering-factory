@@ -99,14 +99,18 @@ class PipelineRunner:
     def __init__(self) -> None:
         self._results: dict[str, Any] = {}
 
-    def run(self, pipeline: Pipeline, *, initial_inputs: dict[str, Any] | None = None) -> PipelineResult:
+    def run(
+        self, pipeline: Pipeline, *, initial_inputs: dict[str, Any] | None = None
+    ) -> PipelineResult:
         """Execute the pipeline and return the result."""
         self._results = dict(initial_inputs or {})
         errors: list[str] = []
         steps_completed = 0
 
         try:
-            order = pipeline.execution_order(external_inputs=set((initial_inputs or {}).keys()))
+            order = pipeline.execution_order(
+                external_inputs=set((initial_inputs or {}).keys())
+            )
         except PipelineError as exc:
             return PipelineResult(
                 success=False,
@@ -117,7 +121,11 @@ class PipelineRunner:
         for step_name in order:
             step = pipeline.get_step(step_name)
             try:
-                kwargs = {inp: self._results[inp] for inp in step.inputs if inp in self._results}
+                kwargs = {
+                    inp: self._results[inp]
+                    for inp in step.inputs
+                    if inp in self._results
+                }
                 output = step.action(**kwargs)
                 self._results[step_name] = output
                 steps_completed += 1

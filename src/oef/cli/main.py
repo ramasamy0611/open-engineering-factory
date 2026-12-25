@@ -172,9 +172,7 @@ def check(
         passed = sum(1 for result in results if result.status == "passed")
         failed = sum(1 for result in results if result.status == "failed")
         skipped = sum(1 for result in results if result.status == "skipped")
-        typer.echo(
-            f"Summary: {passed} passed, {failed} failed, {skipped} skipped"
-        )
+        typer.echo(f"Summary: {passed} passed, {failed} failed, {skipped} skipped")
 
     if any(result.status == "failed" for result in results):
         raise typer.Exit(code=1)
@@ -207,9 +205,15 @@ def doctor() -> None:
 
 @app.command()
 def report(
-    path: Annotated[Path, typer.Argument(help="Project path to report on.")] = Path("."),
-    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON instead of Markdown.")] = False,
-    detailed: Annotated[bool, typer.Option("--detailed", help="Include raw command output.")] = False,
+    path: Annotated[Path, typer.Argument(help="Project path to report on.")] = Path(
+        "."
+    ),
+    json_output: Annotated[
+        bool, typer.Option("--json", help="Emit JSON instead of Markdown.")
+    ] = False,
+    detailed: Annotated[
+        bool, typer.Option("--detailed", help="Include raw command output.")
+    ] = False,
 ) -> None:
     """Generate an SDLC report for a project."""
     runner = ReportRunner()
@@ -225,7 +229,9 @@ def report(
         if detailed:
             for a in rep.aspects:
                 for cmd in a.details.get("commands", []):
-                    typer.echo(f"\n### {a.name} / {cmd['name']} (exit {cmd['returncode']})")
+                    typer.echo(
+                        f"\n### {a.name} / {cmd['name']} (exit {cmd['returncode']})"
+                    )
                     if cmd.get("stdout"):
                         typer.echo(cmd["stdout"])
                     if cmd.get("stderr"):

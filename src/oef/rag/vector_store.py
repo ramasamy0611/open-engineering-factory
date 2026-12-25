@@ -17,7 +17,9 @@ class InMemoryVectorStore:
         """Store ``chunk`` with its ``vector``."""
         self._vectors.append((chunk, list(vector)))
 
-    def search(self, query_vector: list[float], *, top_k: int = 5) -> list[RetrievalResult]:
+    def search(
+        self, query_vector: list[float], *, top_k: int = 5
+    ) -> list[RetrievalResult]:
         """Return the top-k chunks by cosine similarity to ``query_vector``."""
         if top_k < 1:
             raise RAGError("top_k must be >= 1")
@@ -30,7 +32,9 @@ class InMemoryVectorStore:
             scored.append((score, chunk))
 
         scored.sort(key=lambda item: item[0], reverse=True)
-        return [RetrievalResult(chunk=chunk, score=score) for score, chunk in scored[:top_k]]
+        return [
+            RetrievalResult(chunk=chunk, score=score) for score, chunk in scored[:top_k]
+        ]
 
     def __len__(self) -> int:
         return len(self._vectors)

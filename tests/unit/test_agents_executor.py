@@ -14,8 +14,12 @@ class FakeAgent:
     def run(self, task, *, context=None):
         self.call_count += 1
         if self.call_count >= self.succeed_on_attempt:
-            return AgentResult(text=f"success on attempt {self.call_count}", agent=self.name)
-        return AgentResult(text="failed", agent=self.name, success=False, error="not yet")
+            return AgentResult(
+                text=f"success on attempt {self.call_count}", agent=self.name
+            )
+        return AgentResult(
+            text="failed", agent=self.name, success=False, error="not yet"
+        )
 
 
 def test_execution_result_creation():

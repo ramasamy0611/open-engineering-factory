@@ -35,6 +35,7 @@ class PythonAdapter(MarkerAdapter):
             _run_module("tests", "pytest", ("-q",), project_dir, runner),
             _run_coverage(project_dir, runner),
             _run_bandit(project_dir, runner),
+            _run_mypy(project_dir, runner),
             _run_pip_audit(project_dir, runner),
         ]
 
@@ -134,6 +135,17 @@ def _run_pip_audit(project_dir: Path, runner: CommandRunner) -> CapabilityResult
             "no pyproject.toml or requirements.txt to audit",
         )
     return _run_module("pip-audit", "pip_audit", args, project_dir, runner)
+
+
+def _run_mypy(project_dir: Path, runner: CommandRunner) -> CapabilityResult:
+    """Run static type checking with mypy on ``src``."""
+    if not (project_dir / "src").is_dir():
+        return CapabilityResult("typecheck", "skipped", "no src directory to check")
+    if importlib.util.find_spec("mypy") is None:
+        return CapabilityResult("typecheck", "skipped", "mypy is not installed")
+    command = (sys.executable, "-m", "mypy", "src")
+    outcome = runner(command, project_dir)
+    return result_from_outcome("typecheck", command, outcome)
 
 
 PYTHON_ADAPTER = PythonAdapter(

@@ -11,7 +11,9 @@ class FakeHttp:
         self.responses = responses or {}
         self.calls = []
 
-    def request(self, method, url, *, headers=None, json=None, params=None, timeout=None):
+    def request(
+        self, method, url, *, headers=None, json=None, params=None, timeout=None
+    ):
         self.calls.append((method, url, headers, json, params, timeout))
         return self.responses.get(url, (200, {}))
 
@@ -71,10 +73,9 @@ def test_anthropic_complete_system_message():
     assert payload["system"] == "be helpful"
     assert payload["messages"] == [{"role": "user", "content": "hi"}]
 
+
 def test_anthropic_complete_error_raises():
-    http = FakeHttp(
-        {"https://api.anthropic.com/v1/messages": (400, {"error": "bad"})}
-    )
+    http = FakeHttp({"https://api.anthropic.com/v1/messages": (400, {"error": "bad"})})
     provider = AnthropicProvider(api_key="bad", http=http)
     try:
         provider.complete([Message(role="user", content="hi")])

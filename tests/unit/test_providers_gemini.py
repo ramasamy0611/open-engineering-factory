@@ -11,7 +11,9 @@ class FakeHttp:
         self.responses = responses or {}
         self.calls = []
 
-    def request(self, method, url, *, headers=None, json=None, params=None, timeout=None):
+    def request(
+        self, method, url, *, headers=None, json=None, params=None, timeout=None
+    ):
         self.calls.append((method, url, headers, json, params, timeout))
         return self.responses.get(url, (200, {}))
 
@@ -21,11 +23,7 @@ def test_gemini_complete():
         {
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent": (
                 200,
-                {
-                    "candidates": [
-                        {"content": {"parts": [{"text": "gemini response"}]}}
-                    ]
-                },
+                {"candidates": [{"content": {"parts": [{"text": "gemini response"}]}}]},
             )
         }
     )
@@ -42,7 +40,10 @@ def test_gemini_complete():
 
     method, url, headers, json, _params, _timeout = http.calls[0]
     assert method == "POST"
-    assert url == "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent"
+    assert (
+        url
+        == "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent"
+    )
     assert headers == {"Content-Type": "application/json"}
     assert json["contents"] == [{"role": "user", "parts": [{"text": "hi"}]}]
     assert json["generationConfig"]["temperature"] == 0.8
@@ -68,6 +69,7 @@ def test_gemini_complete_system_instruction():
     payload = http.calls[0][3]
     assert payload["systemInstruction"] == {"parts": [{"text": "be concise"}]}
     assert payload["contents"] == [{"role": "user", "parts": [{"text": "hi"}]}]
+
 
 def test_gemini_complete_error_raises():
     http = FakeHttp(

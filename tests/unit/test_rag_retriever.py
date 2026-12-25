@@ -37,7 +37,9 @@ def test_retriever_not_indexed_raises():
 
 def test_retriever_index_and_retrieve():
     embedder = FakeEmbedder()
-    retriever = SimpleRetriever(embedder=embedder, chunker=TextChunker(chunk_size=10, overlap=0))
+    retriever = SimpleRetriever(
+        embedder=embedder, chunker=TextChunker(chunk_size=10, overlap=0)
+    )
     docs = [
         Document(content="python is great", source="a.py"),
         Document(content="java is verbose", source="b.java"),
@@ -51,7 +53,9 @@ def test_retriever_index_and_retrieve():
 
 def test_retriever_top_k():
     embedder = FakeEmbedder()
-    retriever = SimpleRetriever(embedder=embedder, chunker=TextChunker(chunk_size=10, overlap=0))
+    retriever = SimpleRetriever(
+        embedder=embedder, chunker=TextChunker(chunk_size=10, overlap=0)
+    )
     docs = [
         Document(content="alpha beta gamma", source="a.py"),
         Document(content="delta epsilon zeta", source="b.py"),
@@ -84,7 +88,9 @@ def test_retriever_embedder_mismatch_raises():
         def embed(self, texts):
             return [[0.0] * 4]  # only one vector for many chunks
 
-    retriever = SimpleRetriever(embedder=BadEmbedder(), chunker=TextChunker(chunk_size=1, overlap=0))
+    retriever = SimpleRetriever(
+        embedder=BadEmbedder(), chunker=TextChunker(chunk_size=1, overlap=0)
+    )
     docs = [Document(content="a\nb\nc", source="f.py")]
     try:
         retriever.index(docs)
@@ -97,7 +103,9 @@ def test_retriever_embedder_mismatch_raises():
 def test_retriever_uses_custom_store():
     store = InMemoryVectorStore()
     embedder = FakeEmbedder()
-    retriever = SimpleRetriever(embedder=embedder, store=store, chunker=TextChunker(chunk_size=10, overlap=0))
+    retriever = SimpleRetriever(
+        embedder=embedder, store=store, chunker=TextChunker(chunk_size=10, overlap=0)
+    )
     retriever.index([Document(content="hello world", source="f.py")])
     assert len(store) == 1
     results = retriever.retrieve("hello", top_k=1)

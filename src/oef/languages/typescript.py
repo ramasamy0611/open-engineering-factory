@@ -59,11 +59,15 @@ class TypeScriptAdapter:
             runner = run_command
         results: list[CapabilityResult] = []
         if shutil.which("npx"):
-            results.append(_run("typecheck", ("npx", "tsc", "--noEmit"), project_dir, runner))
+            results.append(
+                _run("typecheck", ("npx", "tsc", "--noEmit"), project_dir, runner)
+            )
             results.append(_run("lint", ("npx", "eslint", "."), project_dir, runner))
             results.append(_run("tests", ("npm", "test"), project_dir, runner))
         else:
-            results.append(CapabilityResult("typecheck", "skipped", "npx is not available"))
+            results.append(
+                CapabilityResult("typecheck", "skipped", "npx is not available")
+            )
         return results
 
 

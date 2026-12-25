@@ -106,7 +106,9 @@ def test_coordinator_uses_executor():
         def run(self, task, *, context=None):
             self.calls += 1
             if self.calls < 2:
-                return AgentResult(text="fail", agent=self.name, success=False, error="not yet")
+                return AgentResult(
+                    text="fail", agent=self.name, success=False, error="not yet"
+                )
             return AgentResult(text="ok", agent=self.name, success=True)
 
     agent = CountingAgent()

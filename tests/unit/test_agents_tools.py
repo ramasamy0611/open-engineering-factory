@@ -53,7 +53,9 @@ def test_tool_registry_list_sorted():
 
 def test_tool_registry_call_success():
     registry = ToolRegistry()
-    registry.register(Tool(name="add", description="Add", function=lambda a, b: str(a + b)))
+    registry.register(
+        Tool(name="add", description="Add", function=lambda a, b: str(a + b))
+    )
     result = registry.call("add", a=2, b=3)
     assert result.tool == "add"
     assert result.output == "5"

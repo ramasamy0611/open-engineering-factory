@@ -37,7 +37,11 @@ def test_package_check_reports_not_installed(monkeypatch):
 
     monkeypatch.setattr(importlib.metadata, "version", fake_version)
 
-    assert diagnostics._check_package("pydantic") == ("pydantic", False, "not installed")
+    assert diagnostics._check_package("pydantic") == (
+        "pydantic",
+        False,
+        "not installed",
+    )
 
 
 def test_config_check_reports_valid_settings(monkeypatch):

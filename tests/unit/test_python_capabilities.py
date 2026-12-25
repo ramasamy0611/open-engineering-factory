@@ -36,9 +36,10 @@ def test_python_adapter_runs_all_capabilities(tmp_path):
         "tests",
         "coverage",
         "bandit",
+        "typecheck",
         "pip-audit",
     ]
-    assert [result.status for result in results] == ["passed"] * 5
+    assert [result.status for result in results] == ["passed"] * 6
     assert results[2].detail == (
         "Required test coverage of 90.0% reached. Total coverage: 96.28%"
     )
@@ -69,6 +70,7 @@ def test_python_adapter_runs_all_capabilities(tmp_path):
             ),
             tmp_path,
         ),
+        ((sys.executable, "-m", "mypy", "src"), tmp_path),
         (
             (sys.executable, "-m", "pip_audit", "--skip-editable"),
             tmp_path,
@@ -156,12 +158,13 @@ def test_python_adapter_skips_capabilities_when_tools_are_missing(
     results = run_python_quality_checks(tmp_path, runner=runner)
 
     assert calls == []
-    assert [result.status for result in results] == ["skipped"] * 5
+    assert [result.status for result in results] == ["skipped"] * 6
     assert [result.detail for result in results] == [
         "ruff is not installed",
         "pytest is not installed",
         "pytest is not installed",
         "bandit is not installed",
+        "mypy is not installed",
         "pip_audit is not installed",
     ]
 

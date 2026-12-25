@@ -94,15 +94,35 @@ class CodeQualityAgent:
         else:
             findings.append("pytest: pass")
         details["commands"] = [
-            {"name": "ruff", "returncode": ruff.returncode, "stdout": ruff.stdout, "stderr": ruff.stderr},
-            {"name": "pytest", "returncode": pytest_res.returncode, "stdout": pytest_res.stdout, "stderr": pytest_res.stderr},
+            {
+                "name": "ruff",
+                "returncode": ruff.returncode,
+                "stdout": ruff.stdout,
+                "stderr": ruff.stderr,
+            },
+            {
+                "name": "pytest",
+                "returncode": pytest_res.returncode,
+                "stdout": pytest_res.stdout,
+                "stderr": pytest_res.stderr,
+            },
         ]
         # pyproject presence
-        if not (path / "pyproject.toml").exists() and not (path / "package.json").exists() and not (path / "pom.xml").exists():
+        if (
+            not (path / "pyproject.toml").exists()
+            and not (path / "package.json").exists()
+            and not (path / "pom.xml").exists()
+        ):
             findings.append("No project manifest found")
             score -= 20
         status = "pass" if score >= 70 else ("warn" if score >= 40 else "fail")
-        return AspectResult(name=self.name, status=status, score=max(0, score), findings=findings, details=details)
+        return AspectResult(
+            name=self.name,
+            status=status,
+            score=max(0, score),
+            findings=findings,
+            details=details,
+        )
 
 
 class SecurityAgent:
@@ -112,7 +132,11 @@ class SecurityAgent:
         findings: list[str] = []
         score = 100
         details: dict[str, Any] = {}
-        bandit = run_command(("bandit", "-r", str(path / "src")), cwd=path) if (path / "src").exists() else None
+        bandit = (
+            run_command(("bandit", "-r", str(path / "src")), cwd=path)
+            if (path / "src").exists()
+            else None
+        )
         if bandit is not None and bandit.returncode != 0:
             findings.append("Bandit security findings")
             score -= 25
@@ -126,11 +150,31 @@ class SecurityAgent:
             findings.append("pip-audit: clean")
         cmds = []
         if bandit is not None:
-            cmds.append({"name": "bandit", "returncode": bandit.returncode, "stdout": bandit.stdout, "stderr": bandit.stderr})
-        cmds.append({"name": "pip-audit", "returncode": audit.returncode, "stdout": audit.stdout, "stderr": audit.stderr})
+            cmds.append(
+                {
+                    "name": "bandit",
+                    "returncode": bandit.returncode,
+                    "stdout": bandit.stdout,
+                    "stderr": bandit.stderr,
+                }
+            )
+        cmds.append(
+            {
+                "name": "pip-audit",
+                "returncode": audit.returncode,
+                "stdout": audit.stdout,
+                "stderr": audit.stderr,
+            }
+        )
         details["commands"] = cmds
         status = "pass" if score >= 70 else ("warn" if score >= 40 else "fail")
-        return AspectResult(name=self.name, status=status, score=max(0, score), findings=findings, details=details)
+        return AspectResult(
+            name=self.name,
+            status=status,
+            score=max(0, score),
+            findings=findings,
+            details=details,
+        )
 
 
 class TestsAgent:
@@ -146,7 +190,9 @@ class TestsAgent:
         else:
             findings.append("tests/ directory present")
         status = "pass" if score >= 70 else ("warn" if score >= 40 else "fail")
-        return AspectResult(name=self.name, status=status, score=max(0, score), findings=findings)
+        return AspectResult(
+            name=self.name, status=status, score=max(0, score), findings=findings
+        )
 
 
 class DeployReadinessAgent:
@@ -165,11 +211,16 @@ class DeployReadinessAgent:
             score -= 20
         else:
             findings.append("CI workflows present")
-        if not (path / "pyproject.toml").exists() and not (path / "package.json").exists():
+        if (
+            not (path / "pyproject.toml").exists()
+            and not (path / "package.json").exists()
+        ):
             findings.append("No lock/manifest for reproducible builds")
             score -= 20
         status = "pass" if score >= 70 else ("warn" if score >= 40 else "fail")
-        return AspectResult(name=self.name, status=status, score=max(0, score), findings=findings)
+        return AspectResult(
+            name=self.name, status=status, score=max(0, score), findings=findings
+        )
 
 
 class SupportAgent:
@@ -187,7 +238,9 @@ class SupportAgent:
             findings.append("No CONTRIBUTING.md")
             score -= 10
         status = "pass" if score >= 70 else ("warn" if score >= 40 else "fail")
-        return AspectResult(name=self.name, status=status, score=max(0, score), findings=findings)
+        return AspectResult(
+            name=self.name, status=status, score=max(0, score), findings=findings
+        )
 
 
 ASPECT_AGENTS: list[AspectAgent] = [
@@ -248,6 +301,7 @@ class SDLCReport:
             return "AI summary unavailable (no OPENAI_API_KEY)."
         try:
             from oef.providers.base import Message
+
             provider = OpenAIProvider(api_key=key)
             prompt = "Summarize this SDLC report in 3 sentences: " + str(self.to_dict())
             res = provider.complete([Message(role="user", content=prompt)])
@@ -257,7 +311,9 @@ class SDLCReport:
 
     def to_markdown(self) -> str:
         lines = [f"# SDLC Report: {self.path}", ""]
-        lines.append(f"**Overall:** {self.overall_status.upper()} (score {self.overall_score}/100)")
+        lines.append(
+            f"**Overall:** {self.overall_status.upper()} (score {self.overall_score}/100)"
+        )
         lines.append("")
         for a in self.aspects:
             lines.append(f"## {a.name.replace('_', ' ').title()}")

@@ -58,7 +58,9 @@ def test_template_registry_render():
         files={"main.py": "print('{message}')", "README.md": "# {name}"},
     )
     registry.register(template)
-    rendered = registry.render("greeting", variables={"message": "hello", "name": "MyApp"})
+    rendered = registry.render(
+        "greeting", variables={"message": "hello", "name": "MyApp"}
+    )
     assert rendered["main.py"] == "print('hello')"
     assert rendered["README.md"] == "# MyApp"
 

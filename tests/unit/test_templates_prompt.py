@@ -50,7 +50,9 @@ def test_prompt_template_render_missing_variable_raises():
 
 def test_prompt_registry_register_and_get():
     registry = PromptRegistry()
-    prompt = PromptTemplate(name="review", description="Review", template="Review {code}")
+    prompt = PromptTemplate(
+        name="review", description="Review", template="Review {code}"
+    )
     registry.register(prompt)
     assert registry.get("review") is prompt
     assert registry.list() == ["review"]

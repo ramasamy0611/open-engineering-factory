@@ -62,7 +62,13 @@ def test_manager_run():
     sandbox = FakeSandbox(exit_code=0, output="hello")
     manager.register("local", sandbox)
 
-    result = manager.run("local", ("echo", "hi"), timeout=10, workdir="/tmp", metadata={"step": "test"})  # nosec B108
+    result = manager.run(
+        "local",
+        ("echo", "hi"),
+        timeout=10,
+        workdir="/tmp",  # nosec B108
+        metadata={"step": "test"},
+    )
     assert result.exit_code == 0
     assert result.stdout == "hello"
     assert result.success is True

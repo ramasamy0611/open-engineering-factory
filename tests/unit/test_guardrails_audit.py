@@ -5,7 +5,9 @@ from oef.guardrails.permissions import ActionTier
 
 
 def test_audit_entry_creation():
-    entry = AuditEntry(action="read_file", agent="coder", tier=ActionTier.READ, result="success")
+    entry = AuditEntry(
+        action="read_file", agent="coder", tier=ActionTier.READ, result="success"
+    )
     assert entry.action == "read_file"
     assert entry.agent == "coder"
     assert entry.tier == ActionTier.READ
@@ -15,7 +17,9 @@ def test_audit_entry_creation():
 
 def test_audit_log_record():
     log = AuditLog()
-    entry = log.record("read_file", "coder", ActionTier.READ, "success", metadata={"path": "main.py"})
+    entry = log.record(
+        "read_file", "coder", ActionTier.READ, "success", metadata={"path": "main.py"}
+    )
     assert entry.action == "read_file"
     assert log.count() == 1
 

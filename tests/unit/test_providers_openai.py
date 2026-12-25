@@ -11,7 +11,9 @@ class FakeHttp:
         self.responses = responses or {}
         self.calls = []
 
-    def request(self, method, url, *, headers=None, json=None, params=None, timeout=None):
+    def request(
+        self, method, url, *, headers=None, json=None, params=None, timeout=None
+    ):
         self.calls.append((method, url, headers, json, params, timeout))
         return self.responses.get(url, (200, {}))
 

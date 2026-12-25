@@ -42,7 +42,9 @@ class TemplateRegistry:
         """Return the names of all registered templates."""
         return sorted(self._templates)
 
-    def render(self, name: str, *, variables: dict[str, Any] | None = None) -> dict[str, str]:
+    def render(
+        self, name: str, *, variables: dict[str, Any] | None = None
+    ) -> dict[str, str]:
         """Render a template's files with variable substitution."""
         template = self.get(name)
         variables = variables or {}
