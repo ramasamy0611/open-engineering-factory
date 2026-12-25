@@ -9,6 +9,7 @@ from typing import Any, Protocol
 
 from oef.capabilities import run_command
 from oef.languages.registry import detect_languages
+from oef.providers.openai import OpenAIProvider
 
 
 class ReportError(Exception):
@@ -237,6 +238,22 @@ class SDLCReport:
                 for a in self.aspects
             ],
         }
+
+    def ai_summary(self) -> str:
+        """Generate an AI narrative summary if a provider key is available."""
+        import os
+
+        key = os.environ.get("OPENAI_API_KEY")
+        if not key:
+            return "AI summary unavailable (no OPENAI_API_KEY)."
+        try:
+            from oef.providers.base import Message
+            provider = OpenAIProvider(api_key=key)
+            prompt = "Summarize this SDLC report in 3 sentences: " + str(self.to_dict())
+            res = provider.complete([Message(role="user", content=prompt)])
+            return res.text if hasattr(res, "text") else str(res)
+        except Exception as exc:  # noqa: BLE001
+            return f"AI summary failed: {exc}"
 
     def to_markdown(self) -> str:
         lines = [f"# SDLC Report: {self.path}", ""]

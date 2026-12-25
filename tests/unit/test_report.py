@@ -32,3 +32,10 @@ def test_report_json(tmp_path: Path) -> None:
     data = json.loads(runner.to_json(rep))
     assert "aspects" in data
     assert "overall_status" in data
+
+
+def test_report_ai_summary_fallback(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("# hi")
+    runner = ReportRunner()
+    rep = runner.run(tmp_path)
+    assert "unavailable" in rep.ai_summary().lower() or "failed" in rep.ai_summary().lower()
