@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -40,6 +41,35 @@ class TypeScriptAdapter:
         if package_json.is_file() and _declares_typescript(package_json):
             matches.append("package.json")
         return tuple(matches)
+
+    def run_quality_checks(
+        self,
+        project_dir: Path,
+        *,
+        runner=None,
+    ) -> list:
+        from oef.capabilities import (
+            CapabilityResult,
+            run_command,
+        )
+
+        if runner is None:
+            runner = run_command
+        results = []
+        if shutil.which("npx"):
+            results.append(_run("typecheck", ("npx", "tsc", "--noEmit"), project_dir, runner))
+            results.append(_run("lint", ("npx", "eslint", "."), project_dir, runner))
+            results.append(_run("tests", ("npm", "test"), project_dir, runner))
+        else:
+            results.append(CapabilityResult("typecheck", "skipped", "npx is not available"))
+        return results
+
+
+def _run(name, command, project_dir, runner):
+    from oef.capabilities import result_from_outcome
+
+    outcome = runner(command, project_dir)
+    return result_from_outcome(name, command, outcome)
 
 
 TYPESCRIPT_ADAPTER = TypeScriptAdapter()

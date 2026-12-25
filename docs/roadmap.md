@@ -57,10 +57,8 @@ language-agnostic.
 
 ## Later milestones
 
-- Agent implementations (`src/oef/agents/`)
-- Workflow/pipeline orchestration (`src/oef/pipelines/`)
-- Model/provider integrations (`src/oef/providers/`) ✅ Complete (AIM Milestone 3)
-- Project and prompt templates (`src/oef/templates/`)
+- All planned modules implemented ✅
+- Templates and pipelines ✅ Complete (`e62461d`)
 
 ## AIM development roadmap
 

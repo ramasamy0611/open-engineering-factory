@@ -51,8 +51,8 @@ flowchart LR
     CLI --> Diag["diagnostics ✅"]
     CLI --> Lang["language detection ✅"]
     CLI --> Qual["Python quality checks ✅"]
-    CLI --> Tpl["templates 🔲"]
-    CLI --> Pipe["pipelines 🔲"]
+    CLI --> Tpl["templates ✅"]
+    CLI --> Pipe["pipelines ✅"]
     CLI --> Agents["agents ✅"]
     CLI --> Prov["providers ✅"]
     CLI --> RAG["rag ✅"]
@@ -74,8 +74,7 @@ flowchart LR
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
     classDef planned fill:#f1f5f9,stroke:#64748b,color:#334155,stroke-dasharray: 4 3;
     classDef ext fill:#fef3c7,stroke:#d97706,color:#78350f;
-    class Diag,Lang,Qual,Prov,Agents,RAG,Orch,Exec,Obs,Guard done;
-    class Tpl,Pipe planned;
+    class Diag,Lang,Qual,Prov,Agents,RAG,Orch,Exec,Obs,Guard,Tpl,Pipe done;
     class Models ext;
 ```
 

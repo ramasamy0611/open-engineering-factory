@@ -40,3 +40,10 @@ def detect_languages(
                 )
             )
     return detected
+
+
+def adapter_for(name: str):
+    for adapter in ADAPTERS:
+        if adapter.name == name:
+            return adapter
+    return None
