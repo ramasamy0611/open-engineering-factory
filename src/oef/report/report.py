@@ -81,13 +81,13 @@ class CodeQualityAgent:
         findings: list[str] = []
         score = 100
         details: dict[str, Any] = {}
-        ruff = run_command(["ruff", "check", str(path)], cwd=path)
+        ruff = run_command(("ruff", "check", str(path)), cwd=path)
         if ruff.returncode != 0:
             findings.append("Ruff lint issues found")
             score -= 20
         else:
             findings.append("Ruff: clean")
-        pytest_res = run_command(["pytest", "-q"], cwd=path)
+        pytest_res = run_command(("pytest", "-q"), cwd=path)
         if pytest_res.returncode != 0:
             findings.append("pytest failures")
             score -= 40
@@ -112,13 +112,13 @@ class SecurityAgent:
         findings: list[str] = []
         score = 100
         details: dict[str, Any] = {}
-        bandit = run_command(["bandit", "-r", str(path / "src")], cwd=path) if (path / "src").exists() else None
+        bandit = run_command(("bandit", "-r", str(path / "src")), cwd=path) if (path / "src").exists() else None
         if bandit is not None and bandit.returncode != 0:
             findings.append("Bandit security findings")
             score -= 25
         else:
             findings.append("Bandit: clean or not applicable")
-        audit = run_command(["pip-audit", "--skip-editable"], cwd=path)
+        audit = run_command(("pip-audit", "--skip-editable"), cwd=path)
         if audit.returncode != 0:
             findings.append("pip-audit vulnerabilities found")
             score -= 25

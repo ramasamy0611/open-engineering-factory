@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import builtins
+
 from oef.providers.base import CompletionResult, Message, Provider, ProviderError
 
 
@@ -22,14 +24,14 @@ class ProviderRegistry:
         except KeyError as exc:
             raise ProviderError(f"Unknown provider: {name}") from exc
 
-    def list(self) -> list[str]:
+    def list(self) -> builtins.list[str]:
         """Return the names of all registered providers."""
         return sorted(self._providers)
 
     def complete(
         self,
         provider_name: str,
-        messages: list[Message],
+        messages: builtins.list[Message],
         *,
         model: str | None = None,
         temperature: float | None = None,

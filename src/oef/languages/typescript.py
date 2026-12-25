@@ -7,6 +7,13 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
+from oef.capabilities import (
+    CapabilityResult,
+    CommandRunner,
+    result_from_outcome,
+    run_command,
+)
+
 DEPENDENCY_SECTIONS = ("dependencies", "devDependencies", "peerDependencies")
 
 
@@ -46,16 +53,11 @@ class TypeScriptAdapter:
         self,
         project_dir: Path,
         *,
-        runner=None,
-    ) -> list:
-        from oef.capabilities import (
-            CapabilityResult,
-            run_command,
-        )
-
+        runner: CommandRunner = run_command,
+    ) -> list[CapabilityResult]:
         if runner is None:
             runner = run_command
-        results = []
+        results: list[CapabilityResult] = []
         if shutil.which("npx"):
             results.append(_run("typecheck", ("npx", "tsc", "--noEmit"), project_dir, runner))
             results.append(_run("lint", ("npx", "eslint", "."), project_dir, runner))
@@ -65,9 +67,12 @@ class TypeScriptAdapter:
         return results
 
 
-def _run(name, command, project_dir, runner):
-    from oef.capabilities import result_from_outcome
-
+def _run(
+    name: str,
+    command: tuple[str, ...],
+    project_dir: Path,
+    runner: CommandRunner,
+) -> CapabilityResult:
     outcome = runner(command, project_dir)
     return result_from_outcome(name, command, outcome)
 
@@ -75,9 +80,9 @@ def _run(name, command, project_dir, runner):
 TYPESCRIPT_ADAPTER = TypeScriptAdapter()
 
 
-def run_typescript_quality_checks(project_dir, *, runner=None):
-    from oef.capabilities import run_command
-
-    if runner is None:
-        runner = run_command
+def run_typescript_quality_checks(
+    project_dir: Path,
+    *,
+    runner: CommandRunner = run_command,
+) -> list[CapabilityResult]:
     return TYPESCRIPT_ADAPTER.run_quality_checks(project_dir, runner=runner)

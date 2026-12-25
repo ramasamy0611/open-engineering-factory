@@ -67,8 +67,9 @@ def _run(
 JAVA_ADAPTER = JavaAdapter()
 
 
-JAVA_ADAPTER = JavaAdapter()
-
-
-def run_java_quality_checks(project_dir, *, runner=run_command):
+def run_java_quality_checks(
+    project_dir: Path,
+    *,
+    runner: CommandRunner = run_command,
+) -> list[CapabilityResult]:
     return JAVA_ADAPTER.run_quality_checks(project_dir, runner=runner)

@@ -60,13 +60,13 @@ def main(
 
 
 @app.command()
-def version():
+def version() -> None:
     """Display OEF version."""
     typer.echo(f"Open Engineering Factory v{__version__}")
 
 
 @app.command()
-def info():
+def info() -> None:
     """Display platform information."""
     typer.echo("Platform: Open Engineering Factory")
     typer.echo(f"Version: {__version__}")
@@ -188,7 +188,7 @@ def config(ctx: typer.Context) -> None:
 
 
 @app.command()
-def doctor():
+def doctor() -> None:
     """Check development environment health."""
     results = run_diagnostics()
 

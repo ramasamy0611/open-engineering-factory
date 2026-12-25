@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -36,7 +37,7 @@ class ExecutionManager:
         except KeyError as exc:
             raise ExecutionError(f"Unknown sandbox: {name}") from exc
 
-    def list(self) -> list[str]:
+    def list(self) -> builtins.list[str]:
         """Return the names of all registered sandboxes."""
         return sorted(self._sandboxes)
 
@@ -61,7 +62,7 @@ class ExecutionManager:
         self._history.append(record)
         return result
 
-    def history(self) -> list[ExecutionRecord]:
+    def history(self) -> builtins.list[ExecutionRecord]:
         """Return all execution records."""
         return list(self._history)
 

@@ -19,11 +19,20 @@ oef = "oef.cli.main:app"
 [dependency-groups]
 dev = [
     "bandit>=1.9.4",
+    "mypy>=1.13.0",
     "pip-audit>=2.10.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
 ]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_return_any = true
+warn_unused_ignores = true
+disallow_any_generics = true
+ignore_missing_imports = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/oef"]

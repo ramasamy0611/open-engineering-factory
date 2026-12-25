@@ -14,7 +14,7 @@ ADAPTERS: tuple[LanguageAdapter, ...] = (
     PYTHON_ADAPTER,
     JAVA_ADAPTER,
     TYPESCRIPT_ADAPTER,
-)
+)  # type: ignore[assignment]
 
 
 def detect_languages(
@@ -42,7 +42,7 @@ def detect_languages(
     return detected
 
 
-def adapter_for(name: str):
+def adapter_for(name: str) -> LanguageAdapter | None:
     for adapter in ADAPTERS:
         if adapter.name == name:
             return adapter
