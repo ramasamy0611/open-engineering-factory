@@ -8,7 +8,10 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from oef.capabilities import run_command
+from oef.languages.java import run_java_quality_checks
+from oef.languages.python import run_python_quality_checks
 from oef.languages.registry import detect_languages
+from oef.languages.typescript import run_typescript_quality_checks
 from oef.providers.openai import OpenAIProvider
 
 
@@ -81,40 +84,39 @@ class CodeQualityAgent:
         findings: list[str] = []
         score = 100
         details: dict[str, Any] = {}
-        ruff = run_command(("ruff", "check", str(path)), cwd=path)
-        if ruff.returncode != 0:
-            findings.append("Ruff lint issues found")
-            score -= 20
-        else:
-            findings.append("Ruff: clean")
-        pytest_res = run_command(("pytest", "-q"), cwd=path)
-        if pytest_res.returncode != 0:
-            findings.append("pytest failures")
+        detected = detect_languages(path)
+        quality_results = []
+        for project in detected:
+            if project.adapter == "python":
+                quality_results.extend(run_python_quality_checks(project.root))
+            elif project.adapter == "java":
+                quality_results.extend(run_java_quality_checks(project.root))
+            elif project.adapter == "typescript":
+                quality_results.extend(run_typescript_quality_checks(project.root))
+        if not quality_results:
+            findings.append("No supported language detected for quality checks")
             score -= 40
         else:
-            findings.append("pytest: pass")
-        details["commands"] = [
-            {
-                "name": "ruff",
-                "returncode": ruff.returncode,
-                "stdout": ruff.stdout,
-                "stderr": ruff.stderr,
-            },
-            {
-                "name": "pytest",
-                "returncode": pytest_res.returncode,
-                "stdout": pytest_res.stdout,
-                "stderr": pytest_res.stderr,
-            },
-        ]
-        # pyproject presence
-        if (
-            not (path / "pyproject.toml").exists()
-            and not (path / "package.json").exists()
-            and not (path / "pom.xml").exists()
-        ):
-            findings.append("No project manifest found")
-            score -= 20
+            failed = [r for r in quality_results if r.status == "failed"]
+            skipped = [r for r in quality_results if r.status == "skipped"]
+            for result in quality_results:
+                label = result.status.upper()
+                findings.append(f"[{label}] {result.name}: {result.detail}")
+            if failed:
+                score -= 30 * len(failed)
+            if skipped:
+                score -= 10 * len(skipped)
+            details["commands"] = [
+                {
+                    "name": r.name,
+                    "returncode": 0
+                    if r.status == "passed"
+                    else (1 if r.status == "failed" else -1),
+                    "stdout": r.detail,
+                    "stderr": "",
+                }
+                for r in quality_results
+            ]
         status = "pass" if score >= 70 else ("warn" if score >= 40 else "fail")
         return AspectResult(
             name=self.name,

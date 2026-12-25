@@ -43,3 +43,17 @@ def test_report_ai_summary_fallback(tmp_path: Path) -> None:
         "unavailable" in rep.ai_summary().lower()
         or "failed" in rep.ai_summary().lower()
     )
+
+
+def test_report_python_project(tmp_path: Path) -> None:
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.coverage.run]\nsource = ["oef"]\n', encoding="utf-8"
+    )
+    (tmp_path / "src").mkdir()
+    (tmp_path / "README.md").write_text("# hi")
+    (tmp_path / "docs").mkdir()
+    runner = ReportRunner()
+    rep = runner.run(tmp_path)
+    assert rep.overall_status in {"pass", "warn", "fail"}
+    cq = next(a for a in rep.aspects if a.name == "code_quality")
+    assert len(cq.findings) > 0
