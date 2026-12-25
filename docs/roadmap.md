@@ -74,3 +74,12 @@ language-agnostic.
 | 8 | Production readiness | ✅ Complete (`838a6c3`) |
 
 See [Architecture overview](architecture/overview.md) for the planned flow.
+
+
+## Next milestone — SDLC report (planned)
+
+Goal: `oef report [PATH]` runs a workflow of aspect agents (design, code quality, security, tests, deploy readiness, support) over a project and emits per-aspect detailed reports plus one consolidated summary against SDLC standards.
+
+- Workflow orchestration via `src/oef/orchestration/` + `src/oef/pipelines/`.
+- Each aspect agent uses existing providers/tools/guardrails.
+- Output: Markdown/JSON report with pass/fail per SDLC area.

@@ -60,3 +60,8 @@ rolling out next.
 See the [roadmap](roadmap.md) for the step-by-step sequence and the
 [architecture overview](architecture/overview.md) for how the pieces fit
 together.
+
+
+## Next milestone — SDLC report (planned)
+
+`oef report [PATH]`: workflow of aspect agents producing detailed + consolidated SDLC reports.

@@ -164,3 +164,8 @@
 - Provider layer lives in `src/oef/providers/`: `Provider` protocol + `ProviderRegistry`; HTTP calls via `HttpClient`; provider implementations injectable via `http` param for testing.
 - Production code must not contain IDE-specific files/config.
 - All 8 AIM milestones complete. OEF is production-ready.
+
+
+## Next milestone
+
+SDLC report: `oef report [PATH]` workflow of aspect agents. Not started.
