@@ -1,0 +1,34 @@
+from pathlib import Path
+
+from oef.report import ReportRunner
+
+
+def test_report_runs(tmp_path: Path) -> None:
+    (tmp_path / "README.md").write_text("# hi")
+    (tmp_path / "docs").mkdir()
+    runner = ReportRunner()
+    rep = runner.run(tmp_path)
+    assert rep.overall_status in {"pass", "warn", "fail"}
+    assert 0 <= rep.overall_score <= 100
+    assert len(rep.aspects) == 6
+    assert "design" in [a.name for a in rep.aspects]
+
+
+def test_report_missing_dir(tmp_path: Path) -> None:
+    import pytest
+
+    from oef.report import ReportError
+
+    runner = ReportRunner()
+    with pytest.raises(ReportError):
+        runner.run(tmp_path / "nope")
+
+
+def test_report_json(tmp_path: Path) -> None:
+    import json
+    (tmp_path / "README.md").write_text("# hi")
+    runner = ReportRunner()
+    rep = runner.run(tmp_path)
+    data = json.loads(runner.to_json(rep))
+    assert "aspects" in data
+    assert "overall_status" in data

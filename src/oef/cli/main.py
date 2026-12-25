@@ -9,6 +9,7 @@ from oef.config import CONFIG_FILENAME, ConfigError, Settings, load_settings
 from oef.diagnostics import run_diagnostics
 from oef.languages import detect_languages, run_python_quality_checks
 from oef.logging import configure_logging
+from oef.report import ReportRunner
 
 app = typer.Typer(
     name="oef",
@@ -195,6 +196,26 @@ def doctor():
 
     typer.echo("=" * 40)
     typer.echo(f"Passed: {passed}/{len(results)}")
+
+
+@app.command()
+def report(
+    path: Annotated[Path, typer.Argument(help="Project path to report on.")] = Path("."),
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON instead of Markdown.")] = False,
+) -> None:
+    """Generate an SDLC report for a project."""
+    runner = ReportRunner()
+    try:
+        rep = runner.run(path)
+    except Exception as exc:  # noqa: BLE001
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=2)
+    if json_output:
+        typer.echo(runner.to_json(rep))
+    else:
+        typer.echo(rep.to_markdown())
+    if rep.overall_status == "fail":
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":
