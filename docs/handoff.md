@@ -7,7 +7,7 @@
 
 - Repository: `/Users/ramasamymolaiappan/workspace/open-engineering-factory`
 - Branch: `main`
-- Last pushed: `838a6c3 feat: add production readiness (AIM Milestone 8)`
+- Last pushed: `653b4b7 feat: add guardrails (permissions, approvals, audit trail)`
 - Origin/main is in sync with local main.
 - IDE metadata: `.idea/` ignored via `.gitignore`; `.vscode/` removed.
 
@@ -102,7 +102,16 @@
 - Validation: 225 tests pass, Ruff clean, Bandit clean
 - Committed and pushed to `origin/main`
 
-### All AIM Milestones Complete ✅
+### Guardrails ✅ (`653b4b7`)
+- `src/oef/guardrails/permissions.py` — `ActionTier`, `Permission`, `PermissionChecker`
+- `src/oef/guardrails/approval.py` — `ApprovalGate`, `ApprovalRequest`, `ApprovalStatus`
+- `src/oef/guardrails/audit.py` — `AuditLog`, `AuditEntry`
+- Permission tiers: READ, MODIFY, EXECUTE, DEPLOY
+- Human-in-the-loop approval for non-auto-approved actions
+- Execution audit trail with agent/action/tier filtering
+- 26 unit tests, all passing
+- Validation: 251 tests pass, Ruff clean, Bandit clean
+- Committed and pushed to `origin/main`
 - M1: CLI foundation ✅
 - M2: Engineering quality foundation ✅
 - M3: AI provider abstraction ✅
