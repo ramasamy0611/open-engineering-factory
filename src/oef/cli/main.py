@@ -7,7 +7,12 @@ import typer
 from oef import __version__
 from oef.config import CONFIG_FILENAME, ConfigError, Settings, load_settings
 from oef.diagnostics import run_diagnostics
-from oef.languages import detect_languages, run_python_quality_checks
+from oef.languages import (
+    detect_languages,
+    run_java_quality_checks,
+    run_python_quality_checks,
+    run_typescript_quality_checks,
+)
 from oef.logging import configure_logging
 from oef.report import ReportRunner
 
@@ -133,15 +138,20 @@ def check(
         typer.echo(str(exc), err=True)
         raise typer.Exit(code=2) from exc
 
-    python_project = next(
-        (project for project in detected if project.adapter == "python"),
-        None,
-    )
-    if python_project is None:
-        typer.echo(f"No Python project detected in {root}", err=True)
+    if not detected:
+        typer.echo(f"No supported project detected in {root}", err=True)
         raise typer.Exit(code=2)
 
-    results = run_python_quality_checks(python_project.root)
+    all_results = []
+    for project in detected:
+        if project.adapter == "python":
+            all_results.extend(run_python_quality_checks(project.root))
+        elif project.adapter == "java":
+            all_results.extend(run_java_quality_checks(project.root))
+        elif project.adapter == "typescript":
+            all_results.extend(run_typescript_quality_checks(project.root))
+
+    results = all_results
 
     if json_output:
         payload = [
@@ -155,10 +165,7 @@ def check(
         ]
         typer.echo(json.dumps(payload, indent=2))
     else:
-        typer.echo(
-            f"Quality checks for {python_project.root} "
-            f"({python_project.language}):"
-        )
+        typer.echo(f"Quality checks for {root}:")
         for result in results:
             label = _CHECK_LABELS[result.status]
             typer.echo(f"[{label}] {result.name}: {result.detail}")

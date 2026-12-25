@@ -126,7 +126,7 @@ def test_check_prints_results_and_fails_on_failed_capability(
 
     assert result.exit_code == 1
     assert calls == [tmp_path.resolve()]
-    assert f"Quality checks for {tmp_path.resolve()} (Python):" in result.stdout
+    assert f"Quality checks for {tmp_path.resolve()}:" in result.stdout
     assert "[PASS] lint: All checks passed!" in result.stdout
     assert "[FAIL] tests: exit code 1: 1 failed" in result.stdout
     assert "[SKIP] coverage: no source" in result.stdout
@@ -164,7 +164,7 @@ def test_check_requires_python_project(tmp_path):
     result = runner.invoke(app, ["check", str(tmp_path)])
 
     assert result.exit_code == 2
-    expected = f"No Python project detected in {tmp_path.resolve()}"
+    expected = f"No supported project detected in {tmp_path.resolve()}"
     assert expected in result.output
 
 
