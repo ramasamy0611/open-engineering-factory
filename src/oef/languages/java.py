@@ -41,19 +41,35 @@ class JavaAdapter:
         *,
         runner: CommandRunner = run_command,
     ) -> list[CapabilityResult]:
-        """Run Java build and test capabilities when tooling is available."""
+        """Run Java build, test, lint, coverage, and security capabilities."""
         results: list[CapabilityResult] = []
-        if (project_dir / "pom.xml").is_file() and shutil.which("mvn"):
-            results.append(_run("build", ("mvn", "-q", "compile"), project_dir, runner))
-            results.append(_run("tests", ("mvn", "-q", "test"), project_dir, runner))
-        elif shutil.which("gradle") or (project_dir / "gradlew").is_file():
+        if not (project_dir / "pom.xml").is_file():
+            if not (shutil.which("gradle") or (project_dir / "gradlew").is_file()):
+                results.append(
+                    CapabilityResult("build", "skipped", "no Java build tool available")
+                )
+                return results
             gradle = "./gradlew" if (project_dir / "gradlew").is_file() else "gradle"
             results.append(_run("build", (gradle, "compileJava"), project_dir, runner))
             results.append(_run("tests", (gradle, "test"), project_dir, runner))
-        else:
-            results.append(
-                CapabilityResult("build", "skipped", "no Java build tool available")
-            )
+            return results
+        if shutil.which("mvn") is None:
+            results.append(CapabilityResult("build", "skipped", "mvn is not installed"))
+            return results
+        results.append(_run("build", ("mvn", "-q", "compile"), project_dir, runner))
+        results.append(_run("tests", ("mvn", "-q", "test"), project_dir, runner))
+        results.append(
+            _run("lint", ("mvn", "-q", "checkstyle:check"), project_dir, runner)
+        )
+        results.append(
+            _run("coverage", ("mvn", "-q", "jacoco:report"), project_dir, runner)
+        )
+        results.append(
+            _run("security", ("mvn", "-q", "spotbugs:check"), project_dir, runner)
+        )
+        results.append(
+            _run("audit", ("mvn", "-q", "dependency:analyze"), project_dir, runner)
+        )
         return results
 
 

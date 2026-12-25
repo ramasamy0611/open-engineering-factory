@@ -55,19 +55,42 @@ class TypeScriptAdapter:
         *,
         runner: CommandRunner = run_command,
     ) -> list[CapabilityResult]:
-        if runner is None:
-            runner = run_command
+        """Run TypeScript typecheck, lint, tests, coverage, and security capabilities."""
         results: list[CapabilityResult] = []
+        if shutil.which("npm") is None:
+            results.append(
+                CapabilityResult("typecheck", "skipped", "npm is not installed")
+            )
+            return results
+        if not (project_dir / "package.json").exists():
+            results.append(
+                CapabilityResult("typecheck", "skipped", "no package.json found")
+            )
+            return results
         if shutil.which("npx"):
             results.append(
                 _run("typecheck", ("npx", "tsc", "--noEmit"), project_dir, runner)
             )
             results.append(_run("lint", ("npx", "eslint", "."), project_dir, runner))
-            results.append(_run("tests", ("npm", "test"), project_dir, runner))
         else:
             results.append(
                 CapabilityResult("typecheck", "skipped", "npx is not available")
             )
+            results.append(CapabilityResult("lint", "skipped", "npx is not available"))
+        results.append(
+            _run(
+                "tests", ("npm", "test", "--", "--watchAll=false"), project_dir, runner
+            )
+        )
+        results.append(
+            _run(
+                "coverage",
+                ("npm", "run", "coverage", "--", "--watchAll=false"),
+                project_dir,
+                runner,
+            )
+        )
+        results.append(_run("audit", ("npm", "audit"), project_dir, runner))
         return results
 
 

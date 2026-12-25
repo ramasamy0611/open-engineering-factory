@@ -112,3 +112,23 @@ def test_detect_languages_rejects_missing_directory(tmp_path):
 
     with pytest.raises(NotADirectoryError, match="Project directory not found"):
         detect_languages(missing)
+
+
+def test_java_quality_checks_skips_when_no_build_tool(tmp_path):
+    from oef.languages.java import run_java_quality_checks
+
+    results = run_java_quality_checks(tmp_path)
+    assert len(results) == 1
+    assert results[0].status == "skipped"
+    assert "no Java build tool" in results[0].detail
+
+
+def test_typescript_quality_checks_skips_when_no_npm(tmp_path, monkeypatch):
+    import shutil
+
+    monkeypatch.setattr(shutil, "which", lambda x: None)
+    from oef.languages.typescript import run_typescript_quality_checks
+
+    results = run_typescript_quality_checks(tmp_path)
+    assert results[0].status == "skipped"
+    assert "npm is not installed" in results[0].detail
